@@ -1,0 +1,60 @@
+{
+  "tabs": {
+    "cards": "Karty",
+    "scan": "Skenovat",
+    "map": "Mapa",
+    "profile": "Profil"
+  },
+  "auth": {
+    "login": "Přihlásit se",
+    "register": "Registrovat se",
+    "email": "E-mail",
+    "password": "Heslo",
+    "forgotPassword": "Zapomenuté heslo?",
+    "noAccount": "Nemáte účet?"
+  },
+  "cards": {
+    "title": "Moje karty",
+    "empty": "Zatím nemáte žádné věrnostní karty",
+    "stamps": "razítek",
+    "points": "bodů",
+    "reward": "Odměna k vyzvednutí!"
+  },
+  "scan": {
+    "title": "Sbírat body",
+    "nfc": "Přiložte telefon k NFC tagu",
+    "qr": "Naskenujte QR kód",
+    "success": "Razítko přidáno!",
+    "error": "Nepodařilo se přidat razítko"
+  },
+  "map": {
+    "title": "Podniky v okolí",
+    "noResults": "Žádné podniky v okolí",
+    "permissionRequired": "Pro zobrazení mapy povolte přístup k poloze"
+  },
+  "profile": {
+    "title": "Profil",
+    "editProfile": "Upravit profil",
+    "settings": "Nastavení",
+    "notifications": "Oznámení",
+    "language": "Jazyk",
+    "logout": "Odhlásit se"
+  },
+  "rewards": {
+    "title": "Odměny",
+    "available": "Dostupné",
+    "redeemed": "Využité",
+    "expired": "Vypršelé",
+    "redeem": "Uplatnit odměnu",
+    "showCode": "Zobrazit kód"
+  },
+  "common": {
+    "loading": "Načítání...",
+    "error": "Chyba",
+    "retry": "Zkusit znovu",
+    "cancel": "Zrušit",
+    "confirm": "Potvrdit",
+    "save": "Uložit",
+    "close": "Zavřít"
+  }
+}

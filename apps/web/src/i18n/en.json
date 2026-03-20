@@ -1,0 +1,80 @@
+{
+  "nav": {
+    "overview": "Overview",
+    "program": "Program",
+    "customers": "Customers",
+    "activity": "Activity",
+    "redeem": "Redeem",
+    "stats": "Statistics",
+    "settings": "Settings",
+    "billing": "Billing",
+    "apiKeys": "API Keys"
+  },
+  "auth": {
+    "login": "Log In",
+    "register": "Register",
+    "email": "Email",
+    "password": "Password",
+    "businessName": "Business Name",
+    "signIn": "Sign In",
+    "createAccount": "Create Account",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?"
+  },
+  "dashboard": {
+    "title": "BonusCard Dashboard",
+    "welcome": "Welcome to your dashboard",
+    "totalCustomers": "Total Customers",
+    "activeCards": "Active Cards",
+    "stampsToday": "Stamps Today",
+    "redemptions": "Redemptions"
+  },
+  "program": {
+    "title": "Loyalty Program",
+    "details": "Program Details",
+    "rewardRules": "Reward Rules",
+    "collectionMethods": "Collection Methods",
+    "nfc": "NFC Tags",
+    "qr": "QR Codes",
+    "manualEntry": "Manual Entry"
+  },
+  "customers": {
+    "title": "Customers",
+    "search": "Search customers...",
+    "name": "Name",
+    "email": "Email",
+    "stamps": "Stamps",
+    "joined": "Joined",
+    "lastVisit": "Last Visit",
+    "noCustomers": "No customers yet."
+  },
+  "activity": {
+    "title": "Activity",
+    "all": "All",
+    "stamps": "Stamps",
+    "redemptions": "Redemptions",
+    "registrations": "Registrations",
+    "noActivity": "No activity recorded yet."
+  },
+  "settings": {
+    "title": "Settings",
+    "businessProfile": "Business Profile",
+    "branding": "Branding",
+    "teamMembers": "Team Members",
+    "notifications": "Notifications"
+  },
+  "billing": {
+    "title": "Billing & Subscription",
+    "currentPlan": "Current Plan",
+    "paymentMethod": "Payment Method",
+    "invoiceHistory": "Invoice History",
+    "upgradePlan": "Upgrade Plan",
+    "addPayment": "Add Payment Method"
+  },
+  "apiKeys": {
+    "title": "API Keys",
+    "generate": "Generate New API Key",
+    "documentation": "API Documentation",
+    "noKeys": "No API keys created yet."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "ubiquitous-octo-couscous",
+  "private": true,
+  "scripts": {
+    "dev:web": "pnpm --filter web dev",
+    "dev:mobile": "pnpm --filter mobile start",
+    "dev:supabase": "pnpm --filter supabase dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:migrate": "pnpm --filter supabase db:migrate",
+    "db:reset": "pnpm --filter supabase db:reset",
+    "db:seed": "pnpm --filter supabase db:seed",
+    "i18n:check": "pnpm --filter i18n check"
+  },
+  "engines": {
+    "node": ">=18",
+    "pnpm": ">=8"
+  },
+  "packageManager": "pnpm@9.1.0"
+}

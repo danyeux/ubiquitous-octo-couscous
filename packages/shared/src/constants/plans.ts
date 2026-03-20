@@ -1,0 +1,32 @@
+export const SUBSCRIPTION_TIERS = {
+  free: {
+    name: 'Free',
+    maxPrograms: 1,
+    maxMethods: 1,
+    maxNfcTags: 1,
+    maxCustomers: 50,
+    features: ['stamps'],
+    apiCallsPerDay: 0,
+    price: { amount: 0, currency: 'CZK' },
+  },
+  starter: {
+    name: 'Starter',
+    maxPrograms: 1,
+    maxMethods: 2,
+    maxNfcTags: 1,
+    maxCustomers: 500,
+    features: ['stamps', 'points'],
+    apiCallsPerDay: 1000,
+    price: { amount: 490, currency: 'CZK' },
+  },
+  pro: {
+    name: 'Pro',
+    maxPrograms: 5,
+    maxMethods: 5,
+    maxNfcTags: 5,
+    maxCustomers: Infinity,
+    features: ['stamps', 'points', 'webhooks'],
+    apiCallsPerDay: Infinity,
+    price: { amount: 1490, currency: 'CZK' },
+  },
+} as const;

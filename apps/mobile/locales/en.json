@@ -1,0 +1,60 @@
+{
+  "tabs": {
+    "cards": "Cards",
+    "scan": "Scan",
+    "map": "Map",
+    "profile": "Profile"
+  },
+  "auth": {
+    "login": "Sign In",
+    "register": "Sign Up",
+    "email": "Email",
+    "password": "Password",
+    "forgotPassword": "Forgot password?",
+    "noAccount": "Don't have an account?"
+  },
+  "cards": {
+    "title": "My Cards",
+    "empty": "You don't have any loyalty cards yet",
+    "stamps": "stamps",
+    "points": "points",
+    "reward": "Reward available!"
+  },
+  "scan": {
+    "title": "Collect Stamps",
+    "nfc": "Hold your phone near the NFC tag",
+    "qr": "Scan the QR code",
+    "success": "Stamp added!",
+    "error": "Failed to add stamp"
+  },
+  "map": {
+    "title": "Nearby Businesses",
+    "noResults": "No businesses nearby",
+    "permissionRequired": "Allow location access to see the map"
+  },
+  "profile": {
+    "title": "Profile",
+    "editProfile": "Edit Profile",
+    "settings": "Settings",
+    "notifications": "Notifications",
+    "language": "Language",
+    "logout": "Sign Out"
+  },
+  "rewards": {
+    "title": "Rewards",
+    "available": "Available",
+    "redeemed": "Redeemed",
+    "expired": "Expired",
+    "redeem": "Redeem Reward",
+    "showCode": "Show Code"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "close": "Close"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "nav": {
+    "overview": "Přehled",
+    "program": "Program",
+    "customers": "Zákazníci",
+    "activity": "Aktivita",
+    "redeem": "Uplatnění",
+    "stats": "Statistiky",
+    "settings": "Nastavení",
+    "billing": "Fakturace",
+    "apiKeys": "API klíče"
+  },
+  "auth": {
+    "login": "Přihlásit se",
+    "register": "Registrovat",
+    "email": "E-mail",
+    "password": "Heslo",
+    "businessName": "Název firmy",
+    "signIn": "Přihlásit se",
+    "createAccount": "Vytvořit účet",
+    "noAccount": "Nemáte účet?",
+    "hasAccount": "Již máte účet?"
+  },
+  "dashboard": {
+    "title": "BonusCard Dashboard",
+    "welcome": "Vítejte ve vašem dashboardu",
+    "totalCustomers": "Celkem zákazníků",
+    "activeCards": "Aktivní karty",
+    "stampsToday": "Razítka dnes",
+    "redemptions": "Uplatnění"
+  },
+  "program": {
+    "title": "Věrnostní program",
+    "details": "Detaily programu",
+    "rewardRules": "Pravidla odměn",
+    "collectionMethods": "Metody sběru",
+    "nfc": "NFC štítky",
+    "qr": "QR kódy",
+    "manualEntry": "Ruční zadání"
+  },
+  "customers": {
+    "title": "Zákazníci",
+    "search": "Hledat zákazníky...",
+    "name": "Jméno",
+    "email": "E-mail",
+    "stamps": "Razítka",
+    "joined": "Registrován",
+    "lastVisit": "Poslední návštěva",
+    "noCustomers": "Zatím žádní zákazníci."
+  },
+  "activity": {
+    "title": "Aktivita",
+    "all": "Vše",
+    "stamps": "Razítka",
+    "redemptions": "Uplatnění",
+    "registrations": "Registrace",
+    "noActivity": "Zatím žádná aktivita."
+  },
+  "settings": {
+    "title": "Nastavení",
+    "businessProfile": "Profil firmy",
+    "branding": "Značka",
+    "teamMembers": "Členové týmu",
+    "notifications": "Oznámení"
+  },
+  "billing": {
+    "title": "Fakturace a předplatné",
+    "currentPlan": "Aktuální plán",
+    "paymentMethod": "Platební metoda",
+    "invoiceHistory": "Historie faktur",
+    "upgradePlan": "Upgradovat plán",
+    "addPayment": "Přidat platební metodu"
+  },
+  "apiKeys": {
+    "title": "API klíče",
+    "generate": "Vygenerovat nový API klíč",
+    "documentation": "Dokumentace API",
+    "noKeys": "Zatím žádné API klíče."
+  }
+}

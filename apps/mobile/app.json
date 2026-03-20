@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "BonusCard",
+    "slug": "bonuscard",
+    "version": "1.0.0",
+    "scheme": "bonuscard",
+    "platforms": ["ios", "android"],
+    "ios": { "bundleIdentifier": "app.bonuscard.mobile", "supportsTablet": true },
+    "android": { "package": "app.bonuscard.mobile", "adaptiveIcon": { "backgroundColor": "#ffffff" } },
+    "plugins": ["expo-router"]
+  }
+}

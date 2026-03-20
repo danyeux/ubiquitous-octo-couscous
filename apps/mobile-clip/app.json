@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "BonusCard Clip",
+    "slug": "bonuscard-clip",
+    "version": "1.0.0",
+    "scheme": "bonuscard-clip",
+    "platforms": ["ios"],
+    "ios": {
+      "bundleIdentifier": "app.bonuscard.mobile.Clip",
+      "supportsTablet": false
+    },
+    "plugins": ["expo-router"]
+  }
+}
