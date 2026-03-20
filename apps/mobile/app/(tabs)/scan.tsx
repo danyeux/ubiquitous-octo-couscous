@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { QRScanner } from '../../components/QRScanner';
-import { NFCReader } from '../../components/NFCReader';
 
 type ScanMode = 'qr' | 'nfc';
 
@@ -54,7 +53,9 @@ export default function ScanScreen() {
         {mode === 'qr' ? (
           <QRScanner onScan={handleScanResult} />
         ) : (
-          <NFCReader onRead={handleScanResult} />
+          <View style={{ alignItems: 'center', justifyContent: 'center', flex: 1 }}>
+            <Text style={{ color: '#999', fontSize: 18 }}>NFC — Coming soon</Text>
+          </View>
         )}
       </View>
 

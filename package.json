@@ -1,18 +1,19 @@
 {
-  "name": "ubiquitous-octo-couscous",
+  "name": "bonuscard",
   "private": true,
   "scripts": {
-    "dev:web": "pnpm --filter web dev",
-    "dev:mobile": "pnpm --filter mobile start",
-    "dev:supabase": "pnpm --filter supabase dev",
+    "dev:web": "pnpm --filter @bonuscard/web dev",
+    "dev:mobile": "pnpm --filter @bonuscard/mobile start",
+    "dev:supabase": "cd packages/supabase && supabase start",
     "build": "pnpm -r build",
+    "build:shared": "pnpm --filter @bonuscard/shared build",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "db:migrate": "pnpm --filter supabase db:migrate",
-    "db:reset": "pnpm --filter supabase db:reset",
-    "db:seed": "pnpm --filter supabase db:seed",
-    "i18n:check": "pnpm --filter i18n check"
+    "db:migrate": "cd packages/supabase && supabase db push",
+    "db:reset": "cd packages/supabase && supabase db reset",
+    "db:seed": "cd packages/supabase && supabase db seed",
+    "i18n:check": "node scripts/check-i18n-keys.mjs"
   },
   "engines": {
     "node": ">=18",

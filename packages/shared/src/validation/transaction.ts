@@ -4,9 +4,7 @@ import { COLLECTION_METHODS } from '../constants/collection-methods';
 export const transactionEventSchema = z.object({
   card_id: z.string().uuid(),
   program_id: z.string().uuid(),
-  customer_id: z.string().uuid(),
-  business_id: z.string().uuid(),
-  type: z.enum(['stamp', 'points_earn', 'points_redeem', 'reward_claimed']),
+  event_type: z.string(),
   value: z.number().min(0),
   source: z.enum(['nfc', 'qr', 'pos_api', 'web_widget', 'manual', 'merge']),
   metadata: z.record(z.unknown()).optional(),

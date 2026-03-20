@@ -42,21 +42,15 @@ export default function CardDetailScreen() {
       <View style={styles.header}>
         <Text style={styles.businessName}>{card.businessName}</Text>
         <Text style={styles.progress}>
-          {card.currentStamps} / {card.totalStamps} stamps
+          {card.currentStamps} / {card.targetStamps} stamps
         </Text>
       </View>
 
       <View style={styles.gridContainer}>
         <StampGrid
-          total={card.totalStamps}
-          filled={card.currentStamps}
-          columns={5}
+          current={card.currentStamps}
+          target={card.targetStamps}
         />
-      </View>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Reward</Text>
-        <Text style={styles.rewardDescription}>{card.rewardDescription}</Text>
       </View>
 
       {rewards.length > 0 && (
@@ -69,9 +63,9 @@ export default function CardDetailScreen() {
               onPress={() => router.push(`/reward/${reward.id}`)}
             >
               <RewardBadge
-                title={reward.title}
+                rewardType={reward.rewardType}
                 status={reward.status}
-                expiresAt={reward.expiresAt}
+                expiresAt={reward.expiresAt ?? undefined}
               />
             </TouchableOpacity>
           ))}

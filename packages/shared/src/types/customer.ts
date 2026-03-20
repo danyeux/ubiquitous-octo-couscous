@@ -14,8 +14,8 @@ export type CustomerCardWithProgram = CustomerCard & {
 export type StampCollection = {
   card_id: string;
   program_id: string;
-  stamps_collected: number;
-  target_stamps: number;
+  current_stamps: number;
+  stamp_target: number;
   progress_percentage: number;
   reward_available: boolean;
 };

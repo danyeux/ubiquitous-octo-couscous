@@ -38,22 +38,23 @@ apps/mobile-clip       — iOS App Clip (under 10MB)
 ## Build & Dev Commands
 
 ```bash
-pnpm install              # Install all dependencies
-pnpm dev:web              # Start Next.js dev server
-pnpm dev:mobile           # Start Expo dev server
-pnpm dev:supabase         # Start local Supabase
+pnpm install                          # Install all dependencies
+pnpm dev:web                          # Start Next.js dev server
+pnpm dev:mobile                       # Start Expo dev server
+pnpm dev:supabase                     # Start local Supabase
 
-pnpm build                # Build all packages
-pnpm lint                 # Lint all packages
-pnpm typecheck            # Type-check all packages
-pnpm test                 # Run all tests
+pnpm build                            # Build all packages
+pnpm build:shared                     # Build @bonuscard/shared only
+pnpm lint                             # Lint all packages
+pnpm typecheck                        # Type-check all packages
+pnpm test                             # Run all tests
 
-pnpm db:migrate           # Push migrations to Supabase
-pnpm db:reset             # Reset local database
-pnpm db:seed              # Seed database with demo data
+pnpm db:migrate                       # Push migrations to Supabase
+pnpm db:reset                         # Reset local database
+pnpm db:seed                          # Seed database with demo data
 
-pnpm i18n:check           # Verify translation key consistency
-pnpm --filter <pkg> test  # Run tests for a specific package
+pnpm i18n:check                       # Verify translation key consistency
+pnpm --filter @bonuscard/shared test  # Run tests for a specific package
 ```
 
 ## Key Conventions

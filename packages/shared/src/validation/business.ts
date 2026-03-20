@@ -10,11 +10,10 @@ export const createBusinessSchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug must be lowercase alphanumeric with hyphens'),
   description: z.string().max(500).optional(),
   logo_url: z.string().url().optional(),
-  website: z.string().url().optional(),
-  country: z.string().refine((val) => SUPPORTED_COUNTRY_CODES.includes(val), {
+  country_code: z.string().refine((val) => SUPPORTED_COUNTRY_CODES.includes(val), {
     message: 'Unsupported country code',
   }),
-  vat_id: z.string().max(20).optional(),
+  currency_code: z.string().length(3).optional(),
 });
 
 export const updateBusinessSchema = createBusinessSchema.partial();

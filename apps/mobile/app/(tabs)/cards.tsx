@@ -13,6 +13,7 @@ import { StampCard } from '../../components/StampCard';
 
 export default function CardsScreen() {
   const { cards, loading, refresh } = useStamps();
+  const isRefreshing = loading && cards.length > 0;
 
   const handleCardPress = (cardId: string) => {
     router.push(`/card/${cardId}`);
@@ -42,18 +43,17 @@ export default function CardsScreen() {
         data={cards}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <TouchableOpacity onPress={() => handleCardPress(item.id)}>
-            <StampCard
-              businessName={item.businessName}
-              currentStamps={item.currentStamps}
-              totalStamps={item.totalStamps}
-              rewardDescription={item.rewardDescription}
-            />
-          </TouchableOpacity>
+          <StampCard
+            businessName={item.businessName}
+            programName={item.programName}
+            currentStamps={item.currentStamps}
+            targetStamps={item.targetStamps}
+            onPress={() => handleCardPress(item.id)}
+          />
         )}
         contentContainerStyle={styles.listContent}
         refreshControl={
-          <RefreshControl refreshing={loading} onRefresh={refresh} />
+          <RefreshControl refreshing={isRefreshing} onRefresh={refresh} />
         }
         ItemSeparatorComponent={() => <View style={styles.separator} />}
       />

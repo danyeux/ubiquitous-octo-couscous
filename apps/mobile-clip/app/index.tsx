@@ -6,11 +6,15 @@ import {
   TouchableOpacity,
   Linking,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
+import { createClient } from '@supabase/supabase-js';
 
-const TOTAL_STAMPS = 8;
-const DEVICE_UUID_KEY = '@bonuscard_device_uuid';
+const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL!;
+const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!;
 const APP_STORE_URL = 'https://apps.apple.com/app/bonuscard/id000000000';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 function generateUUID(): string {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
@@ -21,33 +25,141 @@ function generateUUID(): string {
 }
 
 function getDeviceUUID(): string {
-  // In a real implementation, this would use AsyncStorage or SecureStore
-  // For the App Clip, we generate a stable UUID per session
   if (!(globalThis as any).__deviceUUID) {
     (globalThis as any).__deviceUUID = generateUUID();
   }
   return (globalThis as any).__deviceUUID;
 }
 
+interface NfcParams {
+  uid: string;
+  counter: number;
+  cmac: string;
+}
+
+function parseUrlParams(url: string): NfcParams | null {
+  try {
+    const parsed = new URL(url);
+    const uid = parsed.searchParams.get('uid');
+    const ctr = parsed.searchParams.get('ctr');
+    const cmac = parsed.searchParams.get('cmac');
+    if (!uid || !ctr || !cmac) return null;
+    return { uid, counter: parseInt(ctr, 16), cmac };
+  } catch {
+    return null;
+  }
+}
+
 export default function ClipIndex() {
   const [stamps, setStamps] = useState(0);
+  const [totalStamps, setTotalStamps] = useState(8);
   const [businessName, setBusinessName] = useState('BonusCard Business');
+  const [loading, setLoading] = useState(true);
+  const [collecting, setCollecting] = useState(false);
+  const [nfcParams, setNfcParams] = useState<NfcParams | null>(null);
   const deviceId = getDeviceUUID();
 
+  // Parse NFC params from App Clip invocation URL
   useEffect(() => {
-    // In production, fetch stamp count from Supabase using deviceId
-    // For now, start with 0 stamps
-  }, [deviceId]);
+    async function handleUrl() {
+      const initialUrl = await Linking.getInitialURL();
+      if (initialUrl) {
+        const params = parseUrlParams(initialUrl);
+        if (params) setNfcParams(params);
+      }
+    }
+    handleUrl();
 
-  const handleCollectStamp = () => {
-    if (stamps < TOTAL_STAMPS) {
-      setStamps((prev) => prev + 1);
+    const subscription = Linking.addEventListener('url', ({ url }) => {
+      const params = parseUrlParams(url);
+      if (params) setNfcParams(params);
+    });
+
+    return () => subscription.remove();
+  }, []);
+
+  // Fetch existing card progress and program info
+  useEffect(() => {
+    if (!nfcParams) {
+      setLoading(false);
+      return;
+    }
+
+    async function fetchProgress() {
+      try {
+        // Look up the NFC tag to find program info
+        const { data: nfcTag } = await supabase
+          .from('nfc_tags')
+          .select('program_id, loyalty_programs (name, stamp_target, businesses (name))')
+          .eq('uid', nfcParams!.uid)
+          .single();
+
+        if (nfcTag) {
+          const program = nfcTag.loyalty_programs as any;
+          const business = program?.businesses as any;
+          setBusinessName(business?.name ?? 'BonusCard Business');
+          setTotalStamps(program?.stamp_target ?? 8);
+
+          // Check existing card for this device
+          const { data: card } = await supabase
+            .from('customer_cards')
+            .select('current_stamps')
+            .eq('program_id', nfcTag.program_id)
+            .eq('device_id', deviceId)
+            .maybeSingle();
+
+          if (card) {
+            setStamps(card.current_stamps ?? 0);
+          }
+        }
+      } catch {
+        // Silently fall back to defaults
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchProgress();
+  }, [nfcParams, deviceId]);
+
+  const handleCollectStamp = async () => {
+    if (!nfcParams || collecting) return;
+
+    setCollecting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('collect-nfc', {
+        body: {
+          uid: nfcParams.uid,
+          counter: nfcParams.counter,
+          cmac: nfcParams.cmac,
+          device_id: deviceId,
+        },
+      });
+
+      if (!error && data) {
+        setStamps(data.stamp_count ?? stamps + 1);
+      }
+    } catch {
+      // Fallback: optimistic local increment
+      if (stamps < totalStamps) {
+        setStamps((prev) => prev + 1);
+      }
+    } finally {
+      setCollecting(false);
     }
   };
 
   const handleDownloadApp = () => {
     Linking.openURL(APP_STORE_URL);
   };
+
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator size="large" color="#6C63FF" />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -57,7 +169,7 @@ export default function ClipIndex() {
       </View>
 
       <View style={styles.stampGrid}>
-        {Array.from({ length: TOTAL_STAMPS }).map((_, index) => (
+        {Array.from({ length: totalStamps }).map((_, index) => (
           <View
             key={index}
             style={[
@@ -73,21 +185,23 @@ export default function ClipIndex() {
       </View>
 
       <Text style={styles.progress}>
-        {stamps} / {TOTAL_STAMPS} stamps collected
+        {stamps} / {totalStamps} stamps collected
       </Text>
 
-      {stamps >= TOTAL_STAMPS && (
+      {stamps >= totalStamps && (
         <View style={styles.rewardBanner}>
           <Text style={styles.rewardText}>Reward unlocked!</Text>
         </View>
       )}
 
       <TouchableOpacity
-        style={styles.collectButton}
+        style={[styles.collectButton, collecting && styles.collectButtonDisabled]}
         onPress={handleCollectStamp}
-        disabled={stamps >= TOTAL_STAMPS}
+        disabled={stamps >= totalStamps || collecting || !nfcParams}
       >
-        <Text style={styles.collectButtonText}>Collect Stamp</Text>
+        <Text style={styles.collectButtonText}>
+          {collecting ? 'Collecting...' : 'Collect Stamp'}
+        </Text>
       </TouchableOpacity>
 
       <TouchableOpacity style={styles.downloadCta} onPress={handleDownloadApp}>
@@ -173,6 +287,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 48,
     borderRadius: 12,
     marginBottom: 24,
+  },
+  collectButtonDisabled: {
+    opacity: 0.6,
   },
   collectButtonText: {
     fontSize: 16,

@@ -3,7 +3,6 @@ export interface Profile {
   email: string;
   full_name: string | null;
   avatar_url: string | null;
-  phone: string | null;
   locale: string;
   created_at: string;
   updated_at: string;
@@ -16,11 +15,11 @@ export interface Business {
   slug: string;
   description: string | null;
   logo_url: string | null;
-  website: string | null;
-  country: string;
-  vat_id: string | null;
-  subscription_tier: string;
-  subscription_status: string;
+  country_code: string;
+  currency_code: string;
+  subscription_tier: 'free' | 'starter' | 'pro';
+  stripe_customer_id: string | null;
+  stripe_subscription_id: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -30,14 +29,11 @@ export interface LoyaltyProgram {
   business_id: string;
   name: string;
   description: string | null;
-  type: 'stamps' | 'points';
-  target_stamps: number | null;
-  points_per_currency: number | null;
+  program_type: 'stamps' | 'points';
   collection_methods: string[];
-  reward_description: string | null;
+  stamp_target: number | null;
+  point_ratio: number | null;
   is_active: boolean;
-  starts_at: string | null;
-  expires_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -45,12 +41,12 @@ export interface LoyaltyProgram {
 export interface CustomerCard {
   id: string;
   program_id: string;
-  customer_id: string;
-  stamps_collected: number;
-  points_balance: number;
-  total_visits: number;
-  last_visit_at: string | null;
-  is_active: boolean;
+  customer_id: string | null;
+  device_id: string | null;
+  current_stamps: number;
+  current_points: number;
+  is_anonymous: boolean;
+  anonymous_expires_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -59,38 +55,34 @@ export interface LoyaltyEvent {
   id: string;
   card_id: string;
   program_id: string;
-  customer_id: string;
-  business_id: string;
-  type: 'stamp' | 'points_earn' | 'points_redeem' | 'reward_claimed';
-  value: number;
+  event_type: string;
   source: 'nfc' | 'qr' | 'pos_api' | 'web_widget' | 'manual' | 'merge';
-  metadata: Record<string, unknown> | null;
+  value: number;
+  metadata: Record<string, unknown>;
   created_at: string;
 }
 
 export interface Reward {
   id: string;
-  program_id: string;
   card_id: string;
-  customer_id: string;
-  code: string;
-  description: string;
-  status: 'pending' | 'claimed' | 'redeemed' | 'expired';
-  claimed_at: string | null;
+  program_id: string;
+  reward_type: string;
+  reward_code: string;
+  status: 'available' | 'redeemed' | 'expired';
   redeemed_at: string | null;
   expires_at: string | null;
   created_at: string;
+  updated_at: string;
 }
 
 export interface NfcTag {
   id: string;
   business_id: string;
   program_id: string;
-  uid: string;
+  tag_uid: string;
+  aes_key_ref: string | null;
   counter: number;
   is_active: boolean;
-  label: string | null;
-  last_used_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -98,9 +90,7 @@ export interface NfcTag {
 export interface QrConfig {
   id: string;
   program_id: string;
-  business_id: string;
-  type: 'static' | 'dynamic' | 'totp';
-  secret: string | null;
+  secret_key: string;
   rotation_interval_seconds: number;
   is_active: boolean;
   created_at: string;
@@ -110,9 +100,8 @@ export interface QrConfig {
 export interface WidgetConfig {
   id: string;
   program_id: string;
-  business_id: string;
-  theme: Record<string, unknown>;
   allowed_origins: string[];
+  theme: Record<string, unknown>;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -121,14 +110,14 @@ export interface WidgetConfig {
 export interface BusinessApiKey {
   id: string;
   business_id: string;
-  name: string;
   key_hash: string;
   key_prefix: string;
+  name: string;
   scopes: string[];
   is_active: boolean;
   last_used_at: string | null;
-  expires_at: string | null;
   created_at: string;
+  updated_at: string;
 }
 
 export interface BusinessWebhook {
@@ -138,18 +127,12 @@ export interface BusinessWebhook {
   events: string[];
   secret: string;
   is_active: boolean;
-  last_triggered_at: string | null;
-  failure_count: number;
   created_at: string;
   updated_at: string;
 }
 
 export interface RateLimitCounter {
-  id: string;
-  business_id: string;
-  api_key_id: string | null;
-  endpoint: string;
-  window_start: string;
+  key: string;
   count: number;
-  max_allowed: number;
+  window_start: string;
 }

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '../lib/supabase';
+import * as localStamps from '../lib/local-stamps';
 
 export interface StampCard {
   id: string;
@@ -14,8 +14,10 @@ export interface StampCard {
 export interface UseStampsResult {
   cards: StampCard[];
   isLoading: boolean;
+  loading: boolean;
   error: string | null;
   refresh: () => Promise<void>;
+  getCard: (id: string) => StampCard | undefined;
 }
 
 export function useStamps(): UseStampsResult {
@@ -27,18 +29,8 @@ export function useStamps(): UseStampsResult {
     try {
       setIsLoading(true);
       setError(null);
-
-      const { data, error: queryError } = await supabase
-        .from('customer_cards')
-        .select(`
-          id, current_stamps, is_anonymous,
-          loyalty_programs (id, name, stamp_target, businesses (name))
-        `);
-
-      if (queryError) throw queryError;
-
-      // TODO: Transform data to StampCard[]
-      setCards(data as unknown as StampCard[]);
+      const all = await localStamps.getCards();
+      setCards(all);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load stamps');
     } finally {
@@ -48,5 +40,9 @@ export function useStamps(): UseStampsResult {
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  return { cards, isLoading, error, refresh };
+  const getCard = useCallback((id: string) => {
+    return cards.find((card) => card.id === id);
+  }, [cards]);
+
+  return { cards, isLoading, loading: isLoading, error, refresh, getCard };
 }

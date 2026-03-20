@@ -1,4 +1,4 @@
-export type CollectionMethod = 'nfc' | 'qr' | 'pos_api' | 'web_widget' | 'manual';
+import type { CollectionMethod } from '../constants/collection-methods';
 
 export type CollectionEvent = {
   method: CollectionMethod;

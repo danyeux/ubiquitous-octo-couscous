@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
+import { getDeviceId } from '../lib/device-identity';
 import type { Session, User } from '@supabase/supabase-js';
 
 export interface AuthState {
@@ -7,8 +8,19 @@ export interface AuthState {
   session: Session | null;
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string) => Promise<void>;
+  signUp: (email: string, password: string, name?: string) => Promise<void>;
   signOut: () => Promise<void>;
+}
+
+async function mergeAnonymousStamps() {
+  try {
+    const deviceId = await getDeviceId();
+    await supabase.functions.invoke('merge-anonymous-stamps', {
+      body: { device_id: deviceId },
+    });
+  } catch {
+    // Merge is best-effort — don't block auth flow
+  }
 }
 
 export function useAuth(): AuthState {
@@ -34,11 +46,17 @@ export function useAuth(): AuthState {
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
+    await mergeAnonymousStamps();
   };
 
-  const signUp = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signUp({ email, password });
+  const signUp = async (email: string, password: string, name?: string) => {
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: name ? { data: { full_name: name } } : undefined,
+    });
     if (error) throw error;
+    await mergeAnonymousStamps();
   };
 
   const signOut = async () => {

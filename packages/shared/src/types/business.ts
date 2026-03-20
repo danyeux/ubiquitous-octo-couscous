@@ -5,9 +5,8 @@ export type CreateBusinessInput = {
   slug: string;
   description?: string;
   logo_url?: string;
-  website?: string;
-  country: string;
-  vat_id?: string;
+  country_code: string;
+  currency_code?: string;
 };
 
 export type UpdateBusinessInput = Partial<Omit<CreateBusinessInput, 'slug'>> & {

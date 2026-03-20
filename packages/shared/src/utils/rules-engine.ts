@@ -26,8 +26,6 @@ export interface RuleEvaluationResult {
 /**
  * Evaluates a set of rules against the given context.
  * Rules are evaluated in priority order (highest first).
- *
- * TODO: Implement full rule evaluation with short-circuit logic.
  */
 export function evaluateRules(rules: Rule[], context: RuleContext): RuleEvaluationResult {
   const activeRules = rules
@@ -56,8 +54,6 @@ export function evaluateRules(rules: Rule[], context: RuleContext): RuleEvaluati
 
 /**
  * Evaluates a single condition against the context.
- *
- * TODO: Implement all operator types fully.
  */
 export function matchCondition(condition: RuleCondition, context: RuleContext): boolean {
   const fieldValue = context[condition.field];
@@ -88,21 +84,54 @@ export function matchCondition(condition: RuleCondition, context: RuleContext): 
 
 /**
  * Executes a rule action and returns the result.
- *
- * TODO: Implement action execution with side-effect handling.
  */
 export function executeAction(
   action: RuleAction,
   context: RuleContext
 ): { success: boolean; result?: Record<string, unknown>; error?: string } {
-  // TODO: Implement action execution
-  // Each action type should produce a specific result:
-  // - add_stamps: { stamps_to_add: number }
-  // - add_points: { points_to_add: number }
-  // - multiply_points: { multiplier: number }
-  // - grant_reward: { reward_template_id: string }
-  // - send_notification: { notification_type: string, message: string }
-  void action;
-  void context;
-  return { success: false, error: 'Action execution not yet implemented' };
+  switch (action.type) {
+    case 'add_stamps': {
+      const amount = typeof action.params.amount === 'number' ? action.params.amount : 1;
+      return {
+        success: true,
+        result: { stamps_to_add: amount },
+      };
+    }
+    case 'add_points': {
+      const amount = typeof action.params.amount === 'number' ? action.params.amount : 0;
+      return {
+        success: true,
+        result: { points_to_add: amount },
+      };
+    }
+    case 'multiply_points': {
+      const multiplier = typeof action.params.multiplier === 'number' ? action.params.multiplier : 1;
+      return {
+        success: true,
+        result: { multiplier, points_to_add: context.points_balance * (multiplier - 1) },
+      };
+    }
+    case 'grant_reward': {
+      const templateId = action.params.reward_template_id;
+      if (typeof templateId !== 'string') {
+        return { success: false, error: 'Missing reward_template_id' };
+      }
+      return {
+        success: true,
+        result: { reward_template_id: templateId },
+      };
+    }
+    case 'send_notification': {
+      const message = typeof action.params.message === 'string' ? action.params.message : '';
+      const notificationType = typeof action.params.notification_type === 'string'
+        ? action.params.notification_type
+        : 'general';
+      return {
+        success: true,
+        result: { notification_type: notificationType, message },
+      };
+    }
+    default:
+      return { success: false, error: `Unknown action type: ${(action as any).type}` };
+  }
 }
