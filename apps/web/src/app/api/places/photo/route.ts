@@ -63,10 +63,14 @@ export async function GET(request: NextRequest) {
     status: 200,
     headers: {
       'Content-Type': stream.contentType,
-      // The (place_id, photo_resource, size) tuple is content-addressable:
-      // photo_resource is Google's stable identifier. Cache aggressively —
-      // this proxy only fires for legacy un-backfilled rows now.
-      'Cache-Control': 'public, max-age=31536000, immutable',
+      // The (place_id, photo_resource, size) tuple is content-addressable —
+      // photo_resource is Google's stable identifier — so we cache aggressively
+      // for a year. `private` (not `public`) is intentional: this endpoint is
+      // per-user authorized (see the ownsPlace + wasRecentlySeen gate above),
+      // so a shared/CDN cache must NOT be allowed to serve user A's response
+      // to user B and bypass that gate. The browser cache is fine, since each
+      // browser is one user.
+      'Cache-Control': 'private, max-age=31536000, immutable',
     },
   });
 }
