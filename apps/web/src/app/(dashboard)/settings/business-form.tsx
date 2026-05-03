@@ -2,15 +2,17 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Alert, Button, Input, Label, TextArea, TextField } from '@heroui/react';
+import { Alert, Button, Input, Label, Separator, TextArea, TextField } from '@heroui/react';
 import { Widget } from '@heroui-pro/react';
 import { createClient } from '@/lib/supabase/client';
 import { updateBusinessSchema } from '@bonuscard/shared';
+import { LogoUploadField } from './logo-upload-field';
 
 type BusinessData = {
   id: string;
   name: string;
   description: string;
+  logoUrl: string | null;
 };
 
 export function BusinessForm({ business }: { business: BusinessData }) {
@@ -70,6 +72,13 @@ export function BusinessForm({ business }: { business: BusinessData }) {
         <Widget.Title>Business Profile</Widget.Title>
       </Widget.Header>
       <Widget.Content>
+        <div className="flex flex-col gap-6">
+          <LogoUploadField
+            businessId={business.id}
+            businessName={business.name}
+            initialLogoUrl={business.logoUrl}
+          />
+          <Separator />
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <TextField isRequired name="business-name" value={name} onChange={setName}>
             <Label>Business name</Label>
@@ -99,6 +108,7 @@ export function BusinessForm({ business }: { business: BusinessData }) {
             {saving ? 'Saving...' : 'Save Business'}
           </Button>
         </form>
+        </div>
       </Widget.Content>
     </Widget>
   );

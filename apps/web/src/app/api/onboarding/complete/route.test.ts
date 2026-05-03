@@ -187,7 +187,7 @@ describe('POST /api/onboarding/complete', () => {
     expect(rpcArgs.p_country).toBe('CZ');
     expect(rpcArgs.p_currency).toBe('CZK');
     expect(rpcArgs.p_timezone).toBe('Europe/Prague');
-    expect(rpcArgs.p_avatar_source).toBe('google_place');
+    expect(rpcArgs).not.toHaveProperty('p_avatar_source');
     expect(rpcArgs.p_locality).toBe('Prague');
     expect(rpcArgs.p_postal_town).toBeNull();
     expect(rpcArgs.p_admin_area_level_2).toBe('Hlavní město Praha');

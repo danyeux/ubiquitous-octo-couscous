@@ -34,9 +34,11 @@ type Program = {
 export function EditProgramForm({
   program,
   businessName,
+  businessLogo,
 }: {
   program: Program;
   businessName: string;
+  businessLogo: string | null;
 }) {
   const router = useRouter();
   const { t } = useT('program');
@@ -271,6 +273,7 @@ export function EditProgramForm({
           reward={reward}
           stampTarget={program.program_type === 'stamps' ? stampTarget : undefined}
           businessName={businessName}
+          businessLogo={businessLogo}
         />
       </Card.Content>
     </Card>

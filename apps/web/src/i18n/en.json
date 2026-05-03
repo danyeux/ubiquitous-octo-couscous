@@ -257,6 +257,20 @@
     "branding": "Branding",
     "teamMembers": "Team Members",
     "notifications": "Notifications",
+    "business": {
+      "logo": {
+        "title": "Business logo",
+        "description": "Shown on your loyalty cards, in the dashboard header, and to your customers.",
+        "filePickerLabel": "Pick a logo image",
+        "upload": "Upload logo",
+        "replace": "Replace",
+        "remove": "Remove",
+        "constraints": "PNG, JPG, or WebP. Up to 1 MB.",
+        "errorMime": "Logo must be a PNG, JPG, or WebP image.",
+        "errorSize": "Logo must be 1 MB or smaller.",
+        "errorUpload": "Could not upload the logo. Try again."
+      }
+    },
     "locations": {
       "title": "Locations",
       "description": "Choose the name customers see in Explore and add the real places where they can visit you.",

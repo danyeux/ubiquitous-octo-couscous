@@ -12,7 +12,7 @@ import {
 import { mapPostgresError, placesError } from '@/lib/places/errors';
 import { checkRateLimit } from '@/lib/places/rate-limit';
 import { generateBusinessSlug } from '@/lib/places/slug';
-import { cacheGooglePlacePhoto } from '@/lib/places/storage';
+import { seedLocationAndBusinessLogo } from '@/lib/places/storage';
 import { PLACE_ID_RE, SESSION_TOKEN_RE } from '@/lib/places/types';
 
 const MAX_BUSINESS_NAME = 80;
@@ -105,7 +105,6 @@ export async function POST(request: NextRequest) {
     p_country: country,
     p_currency: currency,
     p_timezone: timezone,
-    p_avatar_source: 'google_place',
     p_google_place_id: normalized.place_id,
     p_google_place_resource_name: normalized.photo_resource_name ?? null,
     p_google_place_display_name: normalized.display_name,
@@ -130,31 +129,34 @@ export async function POST(request: NextRequest) {
     return placesError(code);
   }
 
-  // Persist the place photo to Supabase Storage so we never bill Google for it
-  // again. Failure here must NOT fail onboarding — fall through silently and
-  // let /api/places/photo serve as the legacy fallback until backfill.
-  if (normalized.photo_resource_name) {
+  // Persist the Google place photo to Supabase Storage in two places: the
+  // per-location cache (`business-photos/places/{placeId}.jpg`) and the
+  // business's logo slot (`business-logos/{businessId}/logo`). Single Google
+  // fetch reused for both. Failure here must NOT fail onboarding — owner can
+  // upload a custom logo from Settings; backfill script repairs as needed.
+  if (normalized.photo_resource_name && typeof businessId === 'string') {
     try {
       const admin = createAdminClient();
-      const { publicUrl } = await cacheGooglePlacePhoto({
+      const { locationPhotoUrl, logoUrl } = await seedLocationAndBusinessLogo({
         supabase: admin,
         placeId: normalized.place_id,
+        businessId,
         photoResource: normalized.photo_resource_name,
       });
       const cachedAt = new Date().toISOString();
 
       await admin
         .from('business_locations')
-        .update({ photo_url: publicUrl, photo_cached_at: cachedAt })
+        .update({ photo_url: locationPhotoUrl, photo_cached_at: cachedAt })
         .eq('business_id', businessId)
         .eq('google_place_id', normalized.place_id);
 
       await admin
         .from('businesses')
-        .update({ avatar_url: publicUrl, avatar_cached_at: cachedAt })
+        .update({ logo_url: logoUrl })
         .eq('id', businessId);
     } catch (cacheErr) {
-      console.error('[onboarding/complete] photo cache failed', cacheErr);
+      console.error('[onboarding/complete] photo seed failed', cacheErr);
     }
   }
 

@@ -16,7 +16,7 @@ export interface StampCard {
   programId: string;
   businessId: string;
   businessName: string;
-  /** Resolved logo: logo_url ?? avatar_url ?? null. null → initials fallback. */
+  /** Single source of truth: businesses.logo_url. null → initials fallback. */
   businessLogo: string | null;
   reward: string;
   currentStamps: number;
@@ -66,15 +66,13 @@ export function useStamps(): UseStampsResult {
         const oldestRewardId = typeof row.oldest_available_reward_id === 'string'
           ? row.oldest_available_reward_id
           : null;
-        const logoUrl = typeof row.business_logo_url === 'string' ? row.business_logo_url : null;
-        const avatarUrl = typeof row.business_avatar_url === 'string' ? row.business_avatar_url : null;
 
         return {
           id: String(row.card_id),
           programId: String(row.program_id),
           businessId: String(row.business_id),
           businessName: String(row.business_name ?? ''),
-          businessLogo: logoUrl ?? avatarUrl,
+          businessLogo: typeof row.business_logo_url === 'string' ? row.business_logo_url : null,
           reward: String(row.reward ?? ''),
           currentStamps: Number(row.current_stamps ?? 0),
           targetStamps: Number(row.target_stamps ?? 10),

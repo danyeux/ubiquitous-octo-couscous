@@ -85,7 +85,11 @@ export default async function DashboardPage() {
 
       <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-[minmax(0,1.75fr)_minmax(320px,1fr)]">
         <MetricCards metrics={metrics} series={metricSeries} />
-        <ProgramWidget program={program} businessName={user.business.name} />
+        <ProgramWidget
+          program={program}
+          businessName={user.business.name}
+          businessLogo={user.business.logo_url}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.75fr)_minmax(320px,1fr)] xl:items-stretch">

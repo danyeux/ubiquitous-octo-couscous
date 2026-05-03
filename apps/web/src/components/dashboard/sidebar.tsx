@@ -12,6 +12,7 @@ import {
   type Icon,
 } from '@phosphor-icons/react';
 import { PressableFeedback } from '@heroui-pro/react';
+import { BusinessAvatar } from '@/components/business-avatar';
 
 type NavItem = {
   href: string;
@@ -26,7 +27,9 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 type SidebarProps = {
+  businessId: string;
   businessName: string;
+  businessLogo: string | null;
   labels: {
     dashboardTitle: string;
     nav: Record<string, string>;
@@ -82,9 +85,10 @@ export function CurrentPageTitle({ labels }: Pick<SidebarProps, 'labels'>) {
   return <h1 className="text-sm font-medium text-foreground">{getPageTitle(pathname, labels)}</h1>;
 }
 
-export function Sidebar({ businessName, labels, tier, mode = 'desktop' }: SidebarProps) {
+export function Sidebar({ businessId, businessName, businessLogo, labels, tier, mode = 'desktop' }: SidebarProps) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const business = { id: businessId, name: businessName, logo_url: businessLogo };
 
   useEffect(() => {
     setIsOpen(false);
@@ -107,7 +111,10 @@ export function Sidebar({ businessName, labels, tier, mode = 'desktop' }: Sideba
             <Drawer.Dialog>
               <Drawer.CloseTrigger />
               <Drawer.Header>
-                <Drawer.Heading className="truncate">{businessName}</Drawer.Heading>
+                <div className="flex items-center gap-3 min-w-0">
+                  <BusinessAvatar business={business} size={32} />
+                  <Drawer.Heading className="truncate">{businessName}</Drawer.Heading>
+                </div>
               </Drawer.Header>
               <Drawer.Body className="px-0 pb-4 pt-2">
                 <div className="px-6 mb-2">
@@ -127,8 +134,11 @@ export function Sidebar({ businessName, labels, tier, mode = 'desktop' }: Sideba
   return (
     <aside className="hidden h-full w-56 flex-col border-r border-separator bg-surface lg:flex">
       <div className="p-4 border-b border-separator">
-        <p className="font-semibold text-sm truncate">{businessName}</p>
-        <Chip color="accent" size="sm" variant="soft" className="mt-1">
+        <div className="flex items-center gap-3 min-w-0">
+          <BusinessAvatar business={business} size={32} />
+          <p className="font-semibold text-sm truncate">{businessName}</p>
+        </div>
+        <Chip color="accent" size="sm" variant="soft" className="mt-2">
           {tier}
         </Chip>
       </div>

@@ -5,7 +5,9 @@ import type { DashboardNavLabelKey } from '@/components/dashboard/nav-items';
 
 type DashboardNavbarProps = {
   accountLabel: string;
+  businessId: string;
   businessName: string;
+  businessLogo: string | null;
   currentPath: string;
   currentTime: string;
   labels: Record<DashboardNavLabelKey, string>;
@@ -21,7 +23,9 @@ type DashboardNavbarProps = {
 
 export function DashboardNavbar({
   accountLabel,
+  businessId,
   businessName,
+  businessLogo,
   currentPath,
   currentTime,
   labels,
@@ -37,7 +41,9 @@ export function DashboardNavbar({
   return (
     <MainNavbar
       accountLabel={accountLabel}
+      businessId={businessId}
       businessName={businessName}
+      businessLogo={businessLogo}
       currentPath={currentPath}
       currentTime={currentTime}
       navLabels={labels}

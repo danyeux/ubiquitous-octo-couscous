@@ -38,7 +38,7 @@ type ShopDetail = {
   category: string;
   /** Card header color, derived from the resolved theme. */
   accentColor: string;
-  /** logo_url ?? avatar_url ?? null */
+  /** Single source of truth: businesses.logo_url. null → initials fallback. */
   logo: string | null;
   stampTarget: number;
   reward: string;
@@ -51,7 +51,6 @@ type BusinessWithProgramsRow = {
   description: string | null;
   slug: string;
   logo_url: string | null;
-  avatar_url: string | null;
   loyalty_programs: Array<{
     id: string;
     reward: string;
@@ -191,7 +190,7 @@ export default function ShopDetailScreen() {
           supabase
             .from('businesses')
             .select(
-              'name, description, slug, logo_url, avatar_url, loyalty_programs(id, reward, stamp_target, program_type, card_theme)',
+              'name, description, slug, logo_url, loyalty_programs(id, reward, stamp_target, program_type, card_theme)',
             )
             .eq('id', id)
             .single(),
@@ -213,7 +212,7 @@ export default function ShopDetailScreen() {
             description: data.description,
             category: program?.program_type === 'stamps' ? 'Stamps' : 'Points',
             accentColor: theme.filled_stamp_bg,
-            logo: data.logo_url ?? data.avatar_url ?? null,
+            logo: data.logo_url ?? null,
             stampTarget: program?.stamp_target ?? 10,
             reward: program?.reward ?? 'Loyalty Program',
             cardTheme: program?.card_theme ?? undefined,

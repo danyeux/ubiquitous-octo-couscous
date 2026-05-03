@@ -36,7 +36,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
   return (
     <AppShell
+      businessId={user.business.id}
       businessName={user.business.name}
+      businessLogo={user.business.logo_url}
       labels={shellLabels}
       tier={user.business.subscription_tier}
       timezone={businessTimeZone}

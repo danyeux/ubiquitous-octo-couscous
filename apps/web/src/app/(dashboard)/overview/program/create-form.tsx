@@ -13,11 +13,13 @@ import { DEFAULT_CARD_THEME, type CardTheme } from '@bonuscard/shared';
 export function CreateProgramForm({
   businessId,
   businessName,
+  businessLogo,
   onSuccess,
   embedded,
 }: {
   businessId: string;
   businessName: string;
+  businessLogo: string | null;
   onSuccess?: () => void;
   embedded?: boolean;
 }) {
@@ -181,6 +183,7 @@ export function CreateProgramForm({
           onChange={setCardTheme}
           stampTarget={stampTarget}
           businessName={businessName}
+          businessLogo={businessLogo}
         />
       </Card.Content>
     </Card>

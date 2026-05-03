@@ -58,6 +58,7 @@ export default async function SettingsPage() {
               id: user.business.id,
               name: user.business.name,
               description: user.business.description ?? '',
+              logoUrl: user.business.logo_url,
             }}
           />
         ) : null}

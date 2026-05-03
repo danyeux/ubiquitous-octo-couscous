@@ -170,7 +170,6 @@ export function ActivityGrid({ dailyStamps }: ActivityGridProps) {
     <Widget>
       <Widget.Header>
           <Widget.Title>{t('activityGrid')}</Widget.Title>
-          <Widget.Description>{summaryText}</Widget.Description>
       </Widget.Header>
       <Widget.Content className="pt-0" style={{ overflow: 'hidden' }}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">

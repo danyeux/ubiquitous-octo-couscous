@@ -257,6 +257,20 @@
     "branding": "Značka",
     "teamMembers": "Členové týmu",
     "notifications": "Oznámení",
+    "business": {
+      "logo": {
+        "title": "Logo firmy",
+        "description": "Zobrazí se na věrnostních kartách, v hlavičce dashboardu a vašim zákazníkům.",
+        "filePickerLabel": "Vyberte obrázek loga",
+        "upload": "Nahrát logo",
+        "replace": "Nahradit",
+        "remove": "Odebrat",
+        "constraints": "PNG, JPG nebo WebP. Maximálně 1 MB.",
+        "errorMime": "Logo musí být obrázek PNG, JPG nebo WebP.",
+        "errorSize": "Logo musí být 1 MB nebo menší.",
+        "errorUpload": "Nahrání loga se nezdařilo. Zkuste to znovu."
+      }
+    },
     "locations": {
       "title": "Místa",
       "description": "Nastavte název, který zákazníci uvidí v Exploru, a přidejte skutečná místa, kam můžou přijít.",

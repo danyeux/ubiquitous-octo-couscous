@@ -4,13 +4,18 @@ import { Avatar, Button, Dropdown, Separator } from '@heroui/react';
 import { Navbar } from '@heroui-pro/react';
 import { Stamp } from '@phosphor-icons/react';
 import { useRouter } from 'next/navigation';
+import { BusinessAvatar } from '@/components/business-avatar';
 import { DASHBOARD_NAV_ITEMS, type DashboardNavLabelKey } from '@/components/dashboard/nav-items';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { subdomainHostFor } from '@/lib/host';
 
 type NavbarUser = {
+  /** Required for the business-identity avatar; omit for users with no business yet (pre-onboarding marketing surface). */
+  businessId?: string | null;
   businessName?: string | null;
+  /** `null` → BusinessAvatar falls back to deterministic initials. */
+  businessLogo?: string | null;
   email: string;
   name?: string | null;
   tier?: string | null;
@@ -30,7 +35,9 @@ type MarketingNavbarProps = {
 
 type DashboardNavbarProps = {
   accountLabel: string;
+  businessId: string;
   businessName: string;
+  businessLogo: string | null;
   currentPath: string;
   currentTime: string;
   openNavigationLabel: string;
@@ -62,6 +69,30 @@ function getInitials(name: string | null | undefined, email: string) {
     .join('');
 
   return initials || 'BC';
+}
+
+/**
+ * Account-menu trigger image: business logo when the user owns a business,
+ * deterministic email-initials Avatar otherwise (pre-onboarding marketing
+ * surface). This is the only place email-derived initials still render —
+ * everywhere inside the dashboard goes through `<BusinessAvatar>`.
+ */
+function AccountMenuTrigger({ user, size = 32 }: { user: NavbarUser; size?: number }) {
+  if (user.businessId && user.businessName) {
+    return (
+      <BusinessAvatar
+        business={{ id: user.businessId, name: user.businessName, logo_url: user.businessLogo ?? null }}
+        size={size}
+      />
+    );
+  }
+  const displayName = user.name?.trim() || user.email;
+  const initials = getInitials(displayName, user.email);
+  return (
+    <Avatar style={{ width: size, height: size }} color="accent" variant="soft">
+      <Avatar.Fallback className="text-xs font-semibold">{initials}</Avatar.Fallback>
+    </Avatar>
+  );
 }
 
 function Brand({ businessName, href = '/' }: { businessName?: string; href?: string }) {
@@ -99,25 +130,21 @@ function AccountMenu({
   user: NavbarUser;
 }) {
   const displayName = user.name?.trim() || user.email;
-  const initials = getInitials(displayName, user.email);
 
   return (
     <Dropdown>
       <Button isIconOnly aria-label={labels.account} className="rounded-full" variant="ghost">
-        <Avatar className="size-8" color="accent" variant="soft">
-          <Avatar.Fallback className="text-xs font-semibold">{initials}</Avatar.Fallback>
-        </Avatar>
+        <AccountMenuTrigger user={user} size={32} />
       </Button>
       <Dropdown.Popover className="min-w-[240px]" placement="bottom end">
         <div className="p-2">
           <div className="flex items-center gap-3 px-2 py-2">
-            <Avatar className="size-9" color="accent" variant="soft">
-              <Avatar.Fallback className="text-xs font-semibold">{initials}</Avatar.Fallback>
-            </Avatar>
+            <AccountMenuTrigger user={user} size={36} />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-foreground">{displayName}</p>
+              <p className="truncate text-sm font-semibold text-foreground">
+                {user.businessName ?? displayName}
+              </p>
               <p className="truncate text-xs text-muted">{user.email}</p>
-              {user.businessName ? <p className="truncate text-xs text-muted">{user.businessName}</p> : null}
               {user.tier ? <p className="truncate text-xs text-muted">{user.tier}</p> : null}
             </div>
           </div>
@@ -265,8 +292,10 @@ function MarketingNavbar({ host, user }: MarketingNavbarProps) {
 
 function DashboardNavbar(props: DashboardNavbarProps) {
   const router = useRouter();
-  const user = {
+  const user: NavbarUser = {
+    businessId: props.businessId,
     businessName: props.businessName,
+    businessLogo: props.businessLogo,
     email: props.userEmail,
     name: props.userName,
     tier: props.tier,

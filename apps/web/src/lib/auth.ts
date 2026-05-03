@@ -9,6 +9,8 @@ export type AuthBusiness = {
   name: string;
   slug: string;
   description: string | null;
+  /** Single source of truth for the business identity image; null → initials fallback. */
+  logo_url: string | null;
   subscription_tier: string;
   timezone: string;
   onboarded_at: string | null;
@@ -32,6 +34,7 @@ type AuthContextRow = {
   business_name: string | null;
   business_slug: string | null;
   business_description: string | null;
+  business_logo_url: string | null;
   subscription_tier: string | null;
   business_timezone: string | null;
   onboarded_at: string | null;
@@ -58,6 +61,7 @@ async function loadUser(): Promise<AuthUser | null> {
         name: data.business_name ?? '',
         slug: data.business_slug ?? '',
         description: data.business_description,
+        logo_url: data.business_logo_url,
         subscription_tier: data.subscription_tier ?? 'free',
         timezone: data.business_timezone ?? 'UTC',
         onboarded_at: data.onboarded_at,

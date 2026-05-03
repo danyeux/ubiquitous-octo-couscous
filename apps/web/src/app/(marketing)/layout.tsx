@@ -14,7 +14,9 @@ export default async function MarketingLayout({ children }: { children: ReactNod
         user={
           user
             ? {
+                businessId: user.business?.id ?? null,
                 businessName: user.business?.name ?? null,
+                businessLogo: user.business?.logo_url ?? null,
                 email: user.email,
                 name: user.full_name ?? user.business?.name ?? user.email,
                 tier: user.business?.subscription_tier ?? null,

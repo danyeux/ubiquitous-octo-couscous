@@ -14,14 +14,17 @@ export interface Business {
   name: string;
   slug: string;
   description: string | null;
+  /**
+   * Single source of truth for the business identity image. Auto-seeded from
+   * the Google Place photo at onboarding (see `seedBusinessLogoFromPlace`),
+   * customizable from Settings. `null` → render the initials fallback.
+   */
   logo_url: string | null;
   country_code: string;
   currency_code: string;
   timezone: string;
   subscription_tier: 'free' | 'starter' | 'pro';
   onboarded_at: string | null;
-  avatar_source: 'google_place' | 'custom_upload' | null;
-  avatar_google_place_id: string | null;
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
   created_at: string;

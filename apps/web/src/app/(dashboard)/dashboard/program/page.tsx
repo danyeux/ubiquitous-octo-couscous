@@ -52,9 +52,17 @@ export default async function ProgramPage() {
       </h1>
 
       {program ? (
-        <EditProgramForm program={program} businessName={user.business.name} />
+        <EditProgramForm
+          program={program}
+          businessName={user.business.name}
+          businessLogo={user.business.logo_url}
+        />
       ) : (
-        <CreateProgramForm businessId={user.business.id} businessName={user.business.name} />
+        <CreateProgramForm
+          businessId={user.business.id}
+          businessName={user.business.name}
+          businessLogo={user.business.logo_url}
+        />
       )}
     </div>
   );

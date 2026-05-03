@@ -74,6 +74,19 @@ Suggested verification for dashboard/reporting RPC changes:
 - `pnpm --filter @bonuscard/web typecheck`
 - `pnpm --filter @bonuscard/web build`
 
+## Onboard A Business
+
+1. Load `docs/ai/04-data-model.md` and `docs/ai/10-decisions.md` (Decisions 015–019).
+2. The end-to-end happy path lives in `apps/web/src/app/api/onboarding/complete/route.ts`:
+   - `complete_business_onboarding()` RPC creates/updates `businesses`, generates the AES key, and inserts the first published `business_locations` row under one row lock.
+   - On success, `seedLocationAndBusinessLogo()` (`apps/web/src/lib/places/storage.ts`) fetches the Google Place photo once and uploads it to **both** Storage destinations: `business-photos/places/{place_id}.jpg` (location cache) and `business-logos/{business_id}/logo` (business identity image).
+   - The route then writes `business_locations.{photo_url, photo_cached_at}` and `businesses.logo_url` from the resulting public URLs.
+3. Logo seed failures are logged but **never fail onboarding** — the owner can upload a custom logo from Settings, and `apps/web/scripts/backfill-place-photos.mjs` is the idempotent retro tool for both buckets.
+4. Custom logo lifecycle on the dashboard:
+   - Settings → `BusinessForm` → `<LogoUploadField>` does a browser-side `supabase.storage.from('business-logos').upload(...)` (RLS-gated), then `supabase.from('businesses').update({ logo_url })`.
+   - Remove deletes the file via `storage.remove([...])` then sets `logo_url = null` so the surfaces fall back to the deterministic-initials chip.
+   - The render contract everywhere is `logo_url ?? initials` — there is no two-step fallback chain.
+
 ## Change An Edge Function
 
 1. Identify whether the function is a public entrypoint or internal orchestration path.

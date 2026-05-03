@@ -16,7 +16,9 @@ type DashboardShellLabels = {
 };
 
 type DashboardShellProps = {
+  businessId: string;
   businessName: string;
+  businessLogo: string | null;
   children: ReactNode;
   labels: DashboardShellLabels;
   tier: string;
@@ -26,7 +28,9 @@ type DashboardShellProps = {
 };
 
 export function AppShell({
+  businessId,
   businessName,
+  businessLogo,
   children,
   labels,
   tier,
@@ -40,7 +44,9 @@ export function AppShell({
     <div className="flex min-h-screen flex-col">
       <DashboardNavbar
         accountLabel={labels.account}
+        businessId={businessId}
         businessName={businessName}
+        businessLogo={businessLogo}
         currentPath={pathname}
         currentTime={labels.currentTime}
         labels={labels.nav}

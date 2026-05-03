@@ -37,7 +37,7 @@ interface ProgramWidgetProps {
 
 type ModifierSettingsCard = 'streak' | 'lucky' | null;
 
-const MODIFIER_HOVER_CARD_CLASSNAME = 'w-[min(20rem,calc(100vw-2rem))]';
+const MODIFIER_HOVER_CARD_CLASSNAME = 'w-[min(14rem,calc(100vw-2rem))]';
 const MODIFIER_ITEM_CLASSNAME = 'relative cursor-pointer overflow-hidden';
 const MODIFIER_HOVER_DELAY_MS = 150;
 const MODIFIER_SAVED_VISIBLE_MS = 3000;
@@ -79,7 +79,7 @@ function ModifierInfoTooltip({ label, content }: { label: string; content: strin
         <button
           type="button"
           aria-label={label}
-          className="inline-flex size-4 shrink-0 cursor-help items-center justify-center rounded-full text-muted leading-none transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="inline-flex size-4 shrink-0 cursor-help items-center justify-center text-muted leading-none transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           onClick={stopModifierActionPropagation}
         >
           <Info aria-hidden size={14} weight="bold" />

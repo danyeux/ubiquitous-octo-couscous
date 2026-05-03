@@ -1,11 +1,14 @@
-// One-shot backfill: download Google Place photos for every location/business
-// that has a google_place_resource_name but no cached photo_url, upload to
-// Supabase Storage, and write the public URL back to the row.
+// Idempotent backfill: download Google Place photos for every location/
+// business that has a google_place_resource_name but is missing the cached
+// asset, upload to the appropriate Supabase Storage bucket, and write the
+// public URL back to the row.
 //
 // Usage (from repo root or apps/web — script auto-resolves apps/web/.env.local):
 //   node apps/web/scripts/backfill-place-photos.mjs
 //
-// Idempotent: rows with photo_url already set are skipped. Safe to re-run.
+// Two destinations, both safe to re-run:
+//   - business_locations.photo_url      → bucket `business-photos`, path `places/{place_id}.jpg`
+//   - businesses.logo_url               → bucket `business-logos`,  path `{business_id}/logo`
 
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -48,7 +51,8 @@ const supabase = createClient(SUPABASE_URL, SERVICE_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
-const BUCKET = 'business-photos';
+const PLACE_PHOTO_BUCKET = 'business-photos';
+const BUSINESS_LOGO_BUCKET = 'business-logos';
 const SIZE = 800;
 
 async function downloadGooglePhoto(photoResource) {
@@ -64,15 +68,35 @@ async function downloadGooglePhoto(photoResource) {
   return { bytes, contentType };
 }
 
-async function cachePhoto({ placeId, photoResource }) {
-  const { bytes, contentType } = await downloadGooglePhoto(photoResource);
-  const path = `places/${placeId}.jpg`;
+async function uploadAndPublicUrl({ bucket, path, bytes, contentType, cacheControl }) {
   const { error: uploadError } = await supabase.storage
-    .from(BUCKET)
-    .upload(path, bytes, { contentType, upsert: true, cacheControl: '31536000' });
+    .from(bucket)
+    .upload(path, bytes, { contentType, upsert: true, cacheControl });
   if (uploadError) throw uploadError;
-  const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
+  const { data } = supabase.storage.from(bucket).getPublicUrl(path);
   return data.publicUrl;
+}
+
+async function cacheLocationPhoto({ placeId, photoResource }) {
+  const { bytes, contentType } = await downloadGooglePhoto(photoResource);
+  return uploadAndPublicUrl({
+    bucket: PLACE_PHOTO_BUCKET,
+    path: `places/${placeId}.jpg`,
+    bytes,
+    contentType,
+    cacheControl: '31536000',
+  });
+}
+
+async function seedBusinessLogo({ businessId, photoResource }) {
+  const { bytes, contentType } = await downloadGooglePhoto(photoResource);
+  return uploadAndPublicUrl({
+    bucket: BUSINESS_LOGO_BUCKET,
+    path: `${businessId}/logo`,
+    bytes,
+    contentType,
+    cacheControl: '60',
+  });
 }
 
 async function backfillLocations() {
@@ -88,7 +112,7 @@ async function backfillLocations() {
   }
   for (const row of data) {
     try {
-      const publicUrl = await cachePhoto({
+      const publicUrl = await cacheLocationPhoto({
         placeId: row.google_place_id,
         photoResource: row.google_place_resource_name,
       });
@@ -104,18 +128,20 @@ async function backfillLocations() {
   }
 }
 
-async function backfillBusinessAvatars() {
+async function backfillBusinessLogos() {
+  // Pick the first published, map-ready location of each business as the
+  // photo source for the logo seed. This mirrors what the onboarding API
+  // route does on the happy path; the script is the retro-tool for any
+  // business whose onboarding-time seed missed (e.g. test users created
+  // before Phase 2).
   const { data, error } = await supabase
     .from('businesses')
     .select(`
       id,
-      avatar_google_place_id,
-      avatar_source,
-      avatar_url,
-      business_locations (google_place_id, google_place_resource_name)
+      logo_url,
+      business_locations!inner (google_place_id, google_place_resource_name, status, geo_point)
     `)
-    .eq('avatar_source', 'google_place')
-    .is('avatar_url', null);
+    .is('logo_url', null);
   if (error) throw error;
   if (!data?.length) {
     console.log('[backfill] businesses: nothing to do');
@@ -123,20 +149,24 @@ async function backfillBusinessAvatars() {
   }
   for (const row of data) {
     try {
-      const match = row.business_locations.find(
-        (loc) => loc.google_place_id === row.avatar_google_place_id,
+      const match = (row.business_locations ?? []).find(
+        (loc) =>
+          loc.status === 'published'
+          && loc.geo_point != null
+          && typeof loc.google_place_resource_name === 'string'
+          && loc.google_place_resource_name.length > 0,
       );
-      if (!match?.google_place_resource_name) {
-        console.log(`[backfill] business ${row.id}: no matching location resource — skip`);
+      if (!match) {
+        console.log(`[backfill] business ${row.id}: no published location with a Google photo resource — skip`);
         continue;
       }
-      const publicUrl = await cachePhoto({
-        placeId: row.avatar_google_place_id,
+      const publicUrl = await seedBusinessLogo({
+        businessId: row.id,
         photoResource: match.google_place_resource_name,
       });
       const { error: updateError } = await supabase
         .from('businesses')
-        .update({ avatar_url: publicUrl, avatar_cached_at: new Date().toISOString() })
+        .update({ logo_url: publicUrl })
         .eq('id', row.id);
       if (updateError) throw updateError;
       console.log(`[backfill] business ${row.id} -> ${publicUrl}`);
@@ -147,5 +177,5 @@ async function backfillBusinessAvatars() {
 }
 
 await backfillLocations();
-await backfillBusinessAvatars();
+await backfillBusinessLogos();
 console.log('[backfill] done');

@@ -54,6 +54,12 @@ Define where backend logic belongs and how Supabase, SQL, Edge Functions, and se
 - Do not move trust-sensitive rules exclusively into frontend/mobile code.
 - Public edge-function error responses in the collection path carry a stable machine-readable `code` (see `_shared/errors.ts` + `Errors.*` builders). Clients map `code` → i18n, never the English `error` string. Verification-class failures (HMAC/CMAC mismatch, tag unknown, counter replay) must stay collapsed into `VERIFICATION_FAILED` with identical status, body, and timing — do not split them, or attackers can learn which gate rejected a forged request.
 
+## Storage Bucket Rules
+
+- The canonical owner-write Storage RLS pattern lives on the `business-logos` bucket (migration `20260503182952_business_logo.sql`). New owner-scoped buckets should mirror it: folder-prefix gate via `(storage.foldername(name))[1]::uuid` joined against `(SELECT id FROM public.businesses WHERE owner_id = (SELECT auth.uid()))`. Public read for authenticated + anon. No admin override unless explicitly required.
+- Server-only buckets (e.g. `business-photos` for the Google Place photo cache) keep default-deny on `storage.objects` writes — the admin client (`createAdminClient()`) bypasses RLS, and that's the only write path. Don't add a permissive write policy to a server-only bucket.
+- Object keys for owner-RLS buckets must include the `business_id` UUID as the first path segment so `storage.foldername(name)[1]` gates correctly. Use a stable per-business key (e.g. `{business_id}/logo`) plus `upsert: true` for atomic replace; avoid extension-bearing keys when the content type may change between uploads.
+
 ## Collection Flow Rules
 
 - QR and NFC entrypoints should stay thin and validation-focused.

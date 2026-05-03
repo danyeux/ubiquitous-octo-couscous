@@ -359,6 +359,8 @@ interface CardThemeSectionProps {
   stampTarget?: number;
   /** Optional — fed into the demo BonusCard so the preview has a real name. */
   businessName?: string;
+  /** Optional — `business.logo_url`; null/undefined falls back to initials in the preview. */
+  businessLogo?: string | null;
 }
 
 export function CardThemeSection({
@@ -367,6 +369,7 @@ export function CardThemeSection({
   reward,
   stampTarget = 10,
   businessName = 'Your Business',
+  businessLogo = null,
 }: CardThemeSectionProps) {
   const { t } = useT('program');
 
@@ -435,6 +438,7 @@ export function CardThemeSection({
           <BonusCard
             mode="demo"
             businessName={businessName}
+            businessLogo={businessLogo}
             currentStamps={previewCurrent}
             targetStamps={stampTarget}
             rewardName={reward ?? ''}

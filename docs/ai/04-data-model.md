@@ -38,6 +38,7 @@ Map the core backend entities, relationships, RPCs, and security assumptions tha
 - Holds business identity, locale/currency, analytics timezone, and subscription fields.
 - Parent for loyalty programs, locations, API keys, tags, and webhooks.
 - `owner_id` has a `UNIQUE` constraint — one business per user. `complete_business_onboarding()` serializes onboarding with a row lock and the unique constraint remains the final enforcement against same-user races.
+- `logo_url` is the **single source of truth** for the business's identity image (BonusCard header, web navbar/sidebar, marketing nav). Auto-seeded from the Google Place photo at onboarding (see Decision 019); replaceable + removable from Settings; `null` → render the deterministic initials chip via `<PlaceholderAvatar>` / `<BusinessAvatar>`. The pre-Phase-2 columns `avatar_url`, `avatar_cached_at`, `avatar_source`, and `avatar_google_place_id` are gone. **Mobile customer profile avatars** live on `profiles.avatar_url` — untouched, separate concept.
 
 ### `cities`
 

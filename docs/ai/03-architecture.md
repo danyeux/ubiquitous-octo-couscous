@@ -88,6 +88,13 @@ Responsibilities:
 - SQL functions/RPCs for business invariants
 - Edge Functions for public entrypoints, orchestration, and integration workflows
 
+### Storage Buckets
+
+Two purpose-specific public-read buckets — both served via CDN, no signed URLs:
+
+- **`business-photos`** — caches the per-location Google Place photo (`places/{place_id}.jpg`). Server-only writes via the admin client (`cacheGooglePlacePhoto()` in `apps/web/src/lib/places/storage.ts`); no RLS write policy. Drives `business_locations.photo_url` for the mobile Explore feed.
+- **`business-logos`** — holds the **business identity image** (`{business_id}/logo`, no extension; explicit `Content-Type` metadata; `upsert: true`). Owner-RLS write policies key the folder UUID against `(SELECT id FROM public.businesses WHERE owner_id = (SELECT auth.uid()))`. Auto-seeded at onboarding from the Google Place photo via `seedBusinessLogoFromPlace()` (single Google fetch reused across both buckets). Replaceable / removable from Settings → BusinessForm via the `LogoUploadField` browser-side upload. See Decision 019.
+
 ## Auth And Session Flow
 
 ### Web
