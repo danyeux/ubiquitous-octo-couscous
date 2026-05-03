@@ -95,7 +95,33 @@ function AccountMenuTrigger({ user, size = 32 }: { user: NavbarUser; size?: numb
   );
 }
 
-function Brand({ businessName, href = '/' }: { businessName?: string; href?: string }) {
+/**
+ * Navbar brand mark.
+ *
+ * - Marketing surface (no business in scope): the BonusCard product brand —
+ *   stamp icon + "BonusCard" wordmark.
+ * - Dashboard surface (business in scope): the **business identity** —
+ *   `<BusinessAvatar>` + business name. The user is "in" their business when
+ *   on /dashboard, so the primary identity is theirs, not the platform's.
+ */
+function Brand({
+  business,
+  href = '/',
+}: {
+  business?: { id: string; name: string; logo_url: string | null } | null;
+  href?: string;
+}) {
+  if (business) {
+    return (
+      <Navbar.Brand className="min-w-0">
+        <a className="flex min-w-0 items-center gap-2 text-foreground" href={href}>
+          <BusinessAvatar business={business} size={32} />
+          <span className="truncate text-base font-semibold tracking-tight">{business.name}</span>
+        </a>
+      </Navbar.Brand>
+    );
+  }
+
   return (
     <Navbar.Brand className="min-w-0">
       <a className="flex min-w-0 items-center gap-2 text-foreground" href={href}>
@@ -104,14 +130,6 @@ function Brand({ businessName, href = '/' }: { businessName?: string; href?: str
         </span>
         <span className="truncate text-base font-bold tracking-tight">BonusCard</span>
       </a>
-      {businessName ? (
-        <span className="hidden min-w-0 items-center gap-2 text-sm text-muted md:flex">
-          <span aria-hidden="true" className="text-separator">
-            /
-          </span>
-          <span className="max-w-48 truncate">{businessName}</span>
-        </span>
-      ) : null}
     </Navbar.Brand>
   );
 }
@@ -232,7 +250,17 @@ function MarketingNavbar({ host, user }: MarketingNavbarProps) {
       position="sticky"
     >
       <Navbar.Header className="mx-auto w-full max-w-7xl px-4 sm:px-6">
-        <Brand />
+        <Brand
+          business={
+            user?.businessId && user.businessName
+              ? {
+                  id: user.businessId,
+                  name: user.businessName,
+                  logo_url: user.businessLogo ?? null,
+                }
+              : null
+          }
+        />
 
         <Navbar.Content className="hidden md:flex">
           {MARKETING_NAV_ITEMS.map((item) => (
@@ -314,7 +342,14 @@ function DashboardNavbar(props: DashboardNavbarProps) {
       position="sticky"
     >
       <Navbar.Header className="mx-auto w-full max-w-7xl px-4 sm:px-6">
-        <Brand href="/dashboard" />
+        <Brand
+          href="/dashboard"
+          business={{
+            id: props.businessId,
+            name: props.businessName,
+            logo_url: props.businessLogo,
+          }}
+        />
 
         <Navbar.Content className="hidden lg:flex">
           {DASHBOARD_NAV_ITEMS.map((item) => {
