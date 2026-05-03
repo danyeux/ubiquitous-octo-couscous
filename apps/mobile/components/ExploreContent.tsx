@@ -6,10 +6,11 @@ import { useTranslation } from 'react-i18next';
 import { Card } from 'heroui-native/card';
 import { Skeleton } from 'heroui-native/skeleton';
 import { useThemeColor } from '@/hooks/useThemeColor';
-import { Storefront, MapPin, Compass } from 'phosphor-react-native';
+import { MapPin, Compass } from 'phosphor-react-native';
 
 import { resolveCardTheme, type CardTheme, type PublicExploreBusiness, type PublicExploreCity } from '@bonuscard/shared';
 import { supabase } from '../lib/supabase';
+import { BusinessAvatar } from './business-avatar';
 
 const SELECTED_CITY_STORAGE_KEY = 'bonuscard.explore.selectedCityId.v1';
 
@@ -20,6 +21,8 @@ type BusinessProgram = {
   addressSummary: string;
   category: string;
   accentColor: string;
+  /** business.logo_url (single source of truth, see Decision 019). null → initials fallback. */
+  logoUrl: string | null;
   stampTarget: number;
   programId: string;
   cityId: string;
@@ -59,6 +62,7 @@ function mapToShop(row: PublicExploreBusiness): BusinessProgram {
       : row.representative_address,
     category: row.program_type === 'stamps' ? 'Stamps' : 'Points',
     accentColor: theme.filled_stamp_bg,
+    logoUrl: typeof row.logo_url === 'string' ? row.logo_url : null,
     stampTarget: row.stamp_target ?? 10,
     programId: row.program_id,
     cityId: row.city_id,
@@ -88,7 +92,6 @@ function ShopCardSkeleton() {
 
 function ShopCard({ shop }: { shop: BusinessProgram }) {
   const mutedColor = useThemeColor('muted');
-  const accentForeground = useThemeColor('accent-foreground');
 
   return (
     <Pressable
@@ -99,12 +102,11 @@ function ShopCard({ shop }: { shop: BusinessProgram }) {
       <Card className="mx-4 mb-3">
         <Card.Body>
           <View className="flex-row items-center gap-3">
-            <View
-              style={{ backgroundColor: shop.accentColor }}
-              className="w-12 h-12 rounded-xl items-center justify-center"
-            >
-              <Storefront size={22} color={accentForeground} weight="fill" />
-            </View>
+            <BusinessAvatar
+              business={{ name: shop.name, logo_url: shop.logoUrl }}
+              size={48}
+              tintColor={shop.accentColor}
+            />
             <View className="flex-1">
               <Text className="font-semibold text-base text-foreground">{shop.name}</Text>
               <View className="flex-row items-center gap-1 mt-0.5">

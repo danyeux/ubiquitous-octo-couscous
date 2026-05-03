@@ -37,6 +37,8 @@ export type PublicExploreBusiness = {
   name: string;
   description: string | null;
   slug: string;
+  /** Business identity image — renders in the mobile Explore list card avatar. */
+  logo_url: string | null;
   program_id: string;
   program_type: 'stamps' | 'points';
   reward: string;

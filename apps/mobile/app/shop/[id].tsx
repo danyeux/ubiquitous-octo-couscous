@@ -29,6 +29,7 @@ import { useRewards } from '../../hooks/useRewards';
 import { useAuth } from '../../hooks/useAuth';
 import { useScan } from '../../lib/scan-context';
 import { BonusCard } from '../../components/bonus-card/BonusCard';
+import { BusinessAvatar } from '../../components/business-avatar';
 import { RedeemBottomSheet } from '../../components/RedeemBottomSheet';
 import type { AvailableReward } from '../../hooks/useStamps';
 
@@ -327,11 +328,13 @@ export default function ShopDetailScreen() {
       </View>
 
       <View className="items-center px-5 pb-5">
-        <View
-          style={{ backgroundColor: shop.accentColor }}
-          className="w-20 h-20 rounded-2xl items-center justify-center mb-4"
-        >
-          <Storefront size={36} color={accentForeground} weight="fill" />
+        <View className="mb-4">
+          <BusinessAvatar
+            business={{ name: shop.name, logo_url: shop.logo }}
+            size={80}
+            tintColor={shop.accentColor}
+            borderRadius={16}
+          />
         </View>
         <Text className="text-2xl font-semibold text-foreground">{shop.name}</Text>
         <View className="flex-row items-center gap-2 mt-2">
