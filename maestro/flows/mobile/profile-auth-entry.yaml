@@ -1,0 +1,6 @@
+appId: ${MOBILE_APP_ID}
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Profile'
+- assertVisible: 'Profile'

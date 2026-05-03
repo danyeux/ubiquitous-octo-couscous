@@ -3,6 +3,11 @@ node_modules/
 .pnp
 .pnp.js
 
+# AI
+.claude/
+.codex/
+.opencode/
+
 # Build outputs
 dist/
 build/
@@ -26,6 +31,7 @@ web-build/
 # Supabase
 supabase/.branches
 supabase/.temp
+packages/supabase/.temp/
 
 # Expo
 *.jks
@@ -63,3 +69,9 @@ coverage/
 # Misc
 *.pem
 .cache/
+
+# Local cruft / scratch
+apps/web/3.4.0
+errors/
+template-dashboard/
+example/

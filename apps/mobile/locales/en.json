@@ -1,17 +1,116 @@
 {
   "tabs": {
-    "cards": "Cards",
+    "explore": "Explore",
     "scan": "Scan",
-    "map": "Map",
-    "profile": "Profile"
+    "stamps": "My Stamps"
+  },
+  "explore": {
+    "title": "Explore",
+    "nearYou": "Near You",
+    "allShops": "All Shops",
+    "noShops": "No shops available",
+    "noCities": "No cities available yet",
+    "noCitiesDescription": "Businesses appear here after they publish an address in a supported city.",
+    "noShopsInCity": "No businesses in this city yet",
+    "tryAnotherCity": "Try another city or check back later."
+  },
+  "stamps": {
+    "title": "My Stamps",
+    "empty": "You don't have any stamps yet",
+    "collected": "{{current}} of {{total}} stamps",
+    "rewardReady": "Reward ready!",
+    "rewardOnNextVisit": "Reward on next visit!"
+  },
+  "shop": {
+    "programs": "Loyalty Programs",
+    "program": "Loyalty Program",
+    "scanToCollect": "Scan to Collect",
+    "stamps": "{{current}}/{{total}} stamps",
+    "about": "About",
+    "locations": "Locations",
+    "noPublishedLocations": "No published locations are available for this business.",
+    "yourRewards": "Your Rewards"
   },
   "auth": {
     "login": "Sign In",
     "register": "Sign Up",
     "email": "Email",
     "password": "Password",
+    "fullName": "Full Name",
+    "confirmPassword": "Confirm Password",
+    "hasAccount": "Already have an account? Sign In",
     "forgotPassword": "Forgot password?",
-    "noAccount": "Don't have an account?"
+    "noAccount": "Don't have an account?",
+    "welcomeBack": "Welcome back",
+    "welcomeNew": "Welcome to BonusCard",
+    "errors": {
+      "network": "Couldn't reach the server. Check your connection and try again.",
+      "emailTaken": "An account with this email already exists. Try signing in instead.",
+      "invalidCredentials": "Incorrect email or password.",
+      "weakPassword": "Password must be at least 8 characters.",
+      "invalidEmail": "Please enter a valid email address.",
+      "rateLimited": "Too many attempts. Please wait a minute and try again.",
+      "generic": "Something went wrong. Please try again.",
+      "retriableHint": "If the problem continues, check your internet connection.",
+      "retry": "Try again"
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "signOut": "Sign Out",
+    "notLoggedIn": "Sign in to sync your stamps across devices",
+    "settings": "Settings",
+    "language": "Language",
+    "deleteTitle": "Delete account",
+    "deleteDescription": "Permanently remove this account and all stamps.",
+    "deleteLoading": "Loading account details...",
+    "deleteBlockedOwner": "Business owner accounts must be deleted from the web app because they include owned business data.",
+    "deleteOnWeb": "Delete account on web",
+    "deletePasswordLabel": "Password",
+    "deleteConfirmLabel": "Type DELETE to confirm",
+    "deletePasswordPlaceholder": "Enter your password",
+    "deleteConfirmPlaceholder": "DELETE",
+    "deleteButton": "Delete account",
+    "deletingAccount": "Deleting account...",
+    "deviceWarningTitle": "Some stamps stayed on this device",
+    "deviceWarningDescription": "{{stamps}} stamps across {{cards}} cards were kept on this device and were not added to your account.",
+    "deviceWarningAcknowledge": "Continue"
+  },
+  "scan": {
+    "title": "Collect Stamps",
+    "nfc": "Hold your phone near the NFC tag",
+    "qr": "Scan the QR code",
+    "success": "Stamp added!",
+    "error": "Failed to add stamp",
+    "failed": "Collection Failed",
+    "try_again": "Try Again",
+    "collecting": "Collecting stamp...",
+    "stamps": "stamps",
+    "qr_tab": "QR Code",
+    "reward_earned": "Reward earned!",
+    "stamps_collected_count": "{{count}} Stamps Collected!",
+    "collectedTotal": "{{count}} stamps collected in total",
+    "startNfc": "Tap to Scan NFC",
+    "scanAgain": "Scan Again",
+    "nfcHoldNearTag": "Hold your phone near the NFC tag...",
+    "modifier_first_visit": "First visit bonus!",
+    "modifier_streak": "Streak bonus!",
+    "modifier_lucky": "Lucky double!",
+    "errors": {
+      "network": "No connection — try again.",
+      "rateLimited": "Slow down — wait a moment before your next scan.",
+      "qrExpired": "This QR code expired — scan the fresh one on screen.",
+      "qrAlreadyUsed": "This code was just used — a fresh one is ready on the screen.",
+      "verificationFailed": "This code isn't valid here.",
+      "programInactive": "This business isn't accepting stamps right now.",
+      "cardInvalid": "Couldn't find your card — try again.",
+      "invalidCode": "This code couldn't be read.",
+      "nfcNoTag": "No NFC tag detected — hold your phone closer.",
+      "nfcUnrecognized": "This tag isn't a BonusCard — try another.",
+      "generic": "Something went wrong — try again."
+    }
   },
   "cards": {
     "title": "My Cards",
@@ -20,41 +119,33 @@
     "points": "points",
     "reward": "Reward available!"
   },
-  "scan": {
-    "title": "Collect Stamps",
-    "nfc": "Hold your phone near the NFC tag",
-    "qr": "Scan the QR code",
-    "success": "Stamp added!",
-    "error": "Failed to add stamp"
-  },
-  "map": {
-    "title": "Nearby Businesses",
-    "noResults": "No businesses nearby",
-    "permissionRequired": "Allow location access to see the map"
-  },
-  "profile": {
-    "title": "Profile",
-    "editProfile": "Edit Profile",
-    "settings": "Settings",
-    "notifications": "Notifications",
-    "language": "Language",
-    "logout": "Sign Out"
-  },
   "rewards": {
     "title": "Rewards",
     "available": "Available",
     "redeemed": "Redeemed",
     "expired": "Expired",
-    "redeem": "Redeem Reward",
-    "showCode": "Show Code"
+    "redeem": "Redeem",
+    "redeemedSuccess": "Reward redeemed! Show this screen to the staff.",
+    "redeemedError": "Could not redeem reward. Please try again.",
+    "showCode": "Show Code",
+    "slideToRedeem": "Slide to redeem",
+    "redeeming": "Redeeming...",
+    "redeemSuccess": "Reward redeemed!",
+    "stampsRemaining": "{{count}} stamps remaining",
+    "signUpToRedeem": "Sign up to redeem",
+    "signUpToRedeemDesc": "Create an account to redeem your reward and keep your progress safe."
   },
   "common": {
     "loading": "Loading...",
     "error": "Error",
+    "done": "Done",
+    "ok": "OK",
     "retry": "Retry",
     "cancel": "Cancel",
     "confirm": "Confirm",
+    "search": "Search...",
     "save": "Save",
+    "success": "Success",
     "close": "Close"
   }
 }

@@ -1,0 +1,11 @@
+appId: ${MOBILE_APP_ID}
+---
+- launchApp:
+    clearState: true
+- openLink: bonuscard:///(auth)/login
+- assertVisible: 'Welcome back'
+- tapOn: 'you@example.com'
+- inputText: ${TEST_USER_EMAIL}
+- tapOn: '••••••••'
+- inputText: ${TEST_USER_PASSWORD}
+- tapOn: 'Login'

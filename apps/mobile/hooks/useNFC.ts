@@ -1,6 +1,11 @@
 import { useState, useCallback, useRef } from 'react';
 import { Platform } from 'react-native';
-import { parseNfcUrl, type NfcPayload } from '../lib/nfc';
+import type { NdefRecord } from 'react-native-nfc-manager';
+import { parseNfcUrl, isValidNfcPayload } from '../lib/nfc';
+import { supabase } from '../lib/supabase';
+import { getDeviceId } from '../lib/device-id';
+import { retryWithBackoff, isTransientNetworkError } from '../lib/network-retry';
+import { makeScanError, mapScanError, type ScanErrorInfo } from '../lib/scan-errors';
 
 export interface NFCTagData {
   uid: string;
@@ -8,26 +13,49 @@ export interface NFCTagData {
   counter: number;
 }
 
-export interface UseNFCOptions {
-  onTagRead?: (tagData: NFCTagData) => void;
+export interface NFCCollectionResult {
+  success: boolean;
+  stampsCollected?: number;
+  rewardGranted?: boolean;
+  rewardCode?: string;
+  error?: string;
+  effectiveValue?: number;
+  appliedModifiers?: string[];
 }
 
 export interface UseNFCResult {
   isSupported: boolean;
   isScanning: boolean;
   lastTag: NFCTagData | null;
-  error: string | null;
+  result: NFCCollectionResult | null;
+  error: ScanErrorInfo | null;
   startScan: () => Promise<void>;
   stopScan: () => void;
+}
+
+export interface UseNFCOptions {
+  onTagRead?: (tag: NFCTagData) => void;
+}
+
+function decodeNdefRecord(record: NdefRecord): string | null {
+  if (!record.payload?.length) return null;
+
+  const payloadBytes = Array.from(record.payload);
+  const prefix = payloadBytes[0];
+  const text = String.fromCharCode(...payloadBytes.slice(1));
+
+  if (prefix === 4) return `https://${text}`;
+  if (prefix === 3) return `http://${text}`;
+  return text;
 }
 
 export function useNFC(options?: UseNFCOptions): UseNFCResult {
   const [isScanning, setIsScanning] = useState(false);
   const [lastTag, setLastTag] = useState<NFCTagData | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<NFCCollectionResult | null>(null);
+  const [error, setError] = useState<ScanErrorInfo | null>(null);
   const scanningRef = useRef(false);
 
-  // NFC is supported on iOS and Android
   const isSupported = Platform.OS === 'ios' || Platform.OS === 'android';
 
   const startScan = useCallback(async () => {
@@ -36,37 +64,34 @@ export function useNFC(options?: UseNFCOptions): UseNFCResult {
     try {
       setIsScanning(true);
       setError(null);
+      setResult(null);
       scanningRef.current = true;
 
-      // Dynamic import to avoid crashes on unsupported platforms
-      const NfcManager = await import('react-native-nfc-manager').then(m => m.default);
+      const nfcModule = await import('react-native-nfc-manager');
+      const NfcManager = nfcModule.default;
       await NfcManager.start();
-
-      const tag = await NfcManager.registerTagEvent();
+      await NfcManager.requestTechnology(nfcModule.NfcTech.Ndef);
+      const tag = await NfcManager.getTag();
 
       if (!tag) {
-        setError('No NFC tag detected');
+        setError(makeScanError('NFC_NO_TAG'));
         return;
       }
 
-      // NTAG 424 DNA encodes a URL in the NDEF message with uid, ctr, cmac params
+      // Parse NTAG 424 DNA URL from NDEF message
       const ndefRecords = tag.ndefMessage ?? [];
-      let nfcPayload: NfcPayload | null = null;
+      let nfcPayload: ReturnType<typeof parseNfcUrl> = null;
 
       for (const record of ndefRecords) {
-        if (record.payload) {
-          // NDEF URI record: first byte is URI prefix code, rest is the URL
-          const payloadBytes = record.payload as number[];
-          const text = String.fromCharCode(...payloadBytes.slice(1));
-          // Prepend https:// if URI prefix code indicates it
-          const url = payloadBytes[0] === 4 ? `https://${text}` : payloadBytes[0] === 3 ? `http://${text}` : text;
-          nfcPayload = parseNfcUrl(url);
-          if (nfcPayload) break;
-        }
+        const url = decodeNdefRecord(record);
+        if (!url) continue;
+
+        nfcPayload = parseNfcUrl(url);
+        if (nfcPayload) break;
       }
 
-      if (!nfcPayload) {
-        setError('Unrecognized NFC tag format');
+      if (!nfcPayload || !isValidNfcPayload(nfcPayload)) {
+        setError(makeScanError('NFC_UNRECOGNIZED'));
         return;
       }
 
@@ -75,14 +100,21 @@ export function useNFC(options?: UseNFCOptions): UseNFCResult {
         cmac: nfcPayload.cmac,
         counter: nfcPayload.counter,
       };
-
       setLastTag(tagData);
       options?.onTagRead?.(tagData);
 
-      await NfcManager.unregisterTagEvent();
+      // Call collect-nfc edge function with retry on transient transport failures
+      const collectionResult = await retryWithBackoff(
+        () => invokeCollectNfc(tagData),
+        { shouldRetry: isTransientNetworkError },
+      );
+      setResult(collectionResult);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'NFC scan failed');
+      setError(await mapScanError(err));
     } finally {
+      await import('react-native-nfc-manager')
+        .then(m => m.default.cancelTechnologyRequest().catch(() => {}))
+        .catch(() => {});
       setIsScanning(false);
       scanningRef.current = false;
     }
@@ -92,9 +124,45 @@ export function useNFC(options?: UseNFCOptions): UseNFCResult {
     setIsScanning(false);
     scanningRef.current = false;
     import('react-native-nfc-manager')
-      .then(m => m.default.unregisterTagEvent())
-      .catch(() => {});
+      .then(m => m.default.cancelTechnologyRequest())
+      .catch(() => {}); // Intentional: unregisterTagEvent can fail if NFC session already ended
   }, []);
 
-  return { isSupported, isScanning, lastTag, error, startScan, stopScan };
+  return { isSupported, isScanning, lastTag, result, error, startScan, stopScan };
+}
+
+/**
+ * Call the collect-nfc edge function to validate and collect a stamp.
+ * Throws the raw supabase-js error on non-2xx so callers can feed it to
+ * `mapScanError` for localized classification.
+ */
+async function invokeCollectNfc(tagData: NFCTagData): Promise<NFCCollectionResult> {
+  if (!supabase) {
+    throw new Error('Not connected to server');
+  }
+
+  const deviceId = await getDeviceId();
+
+  const { data, error } = await supabase.functions.invoke('collect-nfc', {
+    body: {
+      uid: tagData.uid,
+      counter: tagData.counter.toString(16),
+      cmac: tagData.cmac,
+      device_id: deviceId,
+    },
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  return {
+    success: data?.success ?? true,
+    stampsCollected: data?.stamps_collected,
+    rewardGranted: data?.reward_granted,
+    rewardCode: data?.reward_code,
+    error: data?.error,
+    effectiveValue: data?.effective_value,
+    appliedModifiers: data?.applied_modifiers,
+  };
 }

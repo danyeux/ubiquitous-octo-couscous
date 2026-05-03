@@ -4,9 +4,46 @@
     "slug": "bonuscard",
     "version": "1.0.0",
     "scheme": "bonuscard",
-    "platforms": ["ios", "android"],
-    "ios": { "bundleIdentifier": "app.bonuscard.mobile", "supportsTablet": true },
-    "android": { "package": "app.bonuscard.mobile", "adaptiveIcon": { "backgroundColor": "#ffffff" } },
-    "plugins": ["expo-router"]
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "ios": {
+      "bundleIdentifier": "app.bonuscard.mobile",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NFCReaderUsageDescription": "BonusCard uses NFC to collect loyalty stamps from compatible tags",
+        "com.apple.developer.nfc.readersession.iso7816.select-identifiers": [
+          "D276000085010100"
+        ]
+      },
+      "entitlements": {
+        "com.apple.developer.nfc.readersession.formats": [
+          "TAG"
+        ]
+      }
+    },
+    "android": {
+      "package": "app.bonuscard.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#ffffff"
+      },
+      "permissions": [
+        "android.permission.NFC"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      "react-native-nfc-manager",
+      "expo-font",
+      "expo-secure-store"
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "8ebe6189-ed5a-4a4d-87e9-48caaa234474"
+      }
+    }
   }
 }

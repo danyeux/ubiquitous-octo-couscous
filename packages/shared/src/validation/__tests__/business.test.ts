@@ -6,6 +6,7 @@ describe('createBusinessSchema', () => {
     name: 'Coffee House',
     slug: 'coffee-house',
     country_code: 'CZ',
+    timezone: 'Europe/Prague',
   };
 
   it('accepts valid business data', () => {
@@ -52,6 +53,11 @@ describe('createBusinessSchema', () => {
     const result = createBusinessSchema.safeParse({ ...validBusiness, currency_code: 'ABCD' });
     expect(result.success).toBe(false);
   });
+
+  it('rejects unsupported timezone', () => {
+    const result = createBusinessSchema.safeParse({ ...validBusiness, timezone: 'Mars/Olympus' });
+    expect(result.success).toBe(false);
+  });
 });
 
 describe('updateBusinessSchema', () => {
@@ -62,6 +68,11 @@ describe('updateBusinessSchema', () => {
 
   it('accepts empty object', () => {
     const result = updateBusinessSchema.safeParse({});
+    expect(result.success).toBe(true);
+  });
+
+  it('accepts timezone-only updates', () => {
+    const result = updateBusinessSchema.safeParse({ timezone: 'UTC' });
     expect(result.success).toBe(true);
   });
 });

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { SUPPORTED_COUNTRY_CODES } from '../constants/countries';
+import { isValidTimeZone } from '../constants/timezones';
 
 export const createBusinessSchema = z.object({
   name: z.string().min(2).max(100),
@@ -14,6 +15,9 @@ export const createBusinessSchema = z.object({
     message: 'Unsupported country code',
   }),
   currency_code: z.string().length(3).optional(),
+  timezone: z.string().refine(isValidTimeZone, {
+    message: 'Unsupported timezone',
+  }),
 });
 
 export const updateBusinessSchema = createBusinessSchema.partial();

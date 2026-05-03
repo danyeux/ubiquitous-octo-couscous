@@ -1,7 +1,8 @@
 import { serve } from 'https://deno.land/std@0.208.0/http/server.ts';
-import { corsHeaders } from '../_shared/cors.ts';
+import { getCorsHeaders } from '../_shared/cors.ts';
 import { getStripe } from '../_shared/stripe-client.ts';
 import { createSupabaseAdmin } from '../_shared/supabase-client.ts';
+import { internalError } from '../_shared/error-response.ts';
 
 serve(async (req) => {
   try {
@@ -48,15 +49,13 @@ serve(async (req) => {
       }
     }
 
+    const origin = req.headers.get('Origin');
     return new Response(JSON.stringify({ received: true }), {
       status: 200,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      headers: { ...getCorsHeaders(origin), 'Content-Type': 'application/json' },
     });
   } catch (error) {
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-    );
+    return internalError(error, 'stripe-webhook', req);
   }
 });
 

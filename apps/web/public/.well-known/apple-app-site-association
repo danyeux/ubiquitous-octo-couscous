@@ -1,0 +1,16 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "TEAM_ID.com.bonuscard.app",
+        "paths": ["/s/*"]
+      }
+    ]
+  },
+  "appclips": {
+    "apps": [
+      "TEAM_ID.com.bonuscard.app.Clip"
+    ]
+  }
+}

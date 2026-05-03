@@ -1,0 +1,7 @@
+url: ${WEB_URL}/redeem
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    css: '[data-testid="login-form"]'
+- assertVisible: Sign In

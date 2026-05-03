@@ -1,45 +1,102 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
+import { resolveCardTheme, getContrastColor, type CardTheme } from '@bonuscard/shared';
+import { Gift } from 'phosphor-react-native';
+import { useTranslation } from 'react-i18next';
 import { StampGrid } from './StampGrid';
 
 export interface StampCardProps {
-  businessName: string;
-  programName: string;
+  reward: string;
   currentStamps: number;
   targetStamps: number;
-  onPress?: () => void;
+  cardTheme?: CardTheme;
+  hasAvailableReward?: boolean;
+  onRedeemPress?: () => void;
 }
 
-export function StampCard({ businessName, programName, currentStamps, targetStamps, onPress }: StampCardProps) {
+export function StampCard({
+  reward,
+  currentStamps,
+  targetStamps,
+  cardTheme,
+  hasAvailableReward,
+  onRedeemPress,
+}: StampCardProps) {
+  const { t } = useTranslation();
+  const isComplete = currentStamps >= targetStamps;
+  const showRedeem = isComplete && hasAvailableReward && !!onRedeemPress;
+  const resolved = resolveCardTheme(cardTheme);
+
+  const borderColor = isComplete
+    ? (resolved.complete_border_color ?? resolved.filled_stamp_bg)
+    : undefined;
+
+  const hasCustomColors = cardTheme?.filled_stamp_bg || cardTheme?.filled_stamp_color || cardTheme?.empty_stamp_bg || cardTheme?.empty_stamp_color;
+
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.8}>
-      <View style={styles.header}>
-        <Text style={styles.businessName}>{businessName}</Text>
-        <Text style={styles.programName}>{programName}</Text>
+    <View
+      className={`rounded-lg ${isComplete && !borderColor ? 'border border-success' : ''}`}
+      style={{
+        ...(resolved.card_bg_color ? { backgroundColor: resolved.card_bg_color } : {}),
+        ...(borderColor ? { borderWidth: 1, borderColor } : {}),
+      }}
+    >
+      <View className="p-4 gap-3">
+        <View className="flex-row items-center justify-between">
+          <Text
+            className="text-sm font-semibold"
+            style={resolved.card_bg_color ? { color: getContrastColor(resolved.card_bg_color) } : undefined}
+          >
+            {reward}
+          </Text>
+          <Text
+            className="text-xs font-medium"
+            style={{ color: resolved.card_bg_color ? getContrastColor(resolved.card_bg_color) : '#9CA3AF' }}
+          >
+            {t('stamps.collected', { current: currentStamps, total: targetStamps })}
+          </Text>
+        </View>
+        <StampGrid
+          current={currentStamps}
+          target={targetStamps}
+          filledColor={hasCustomColors ? resolved.filled_stamp_color : undefined}
+          filledBg={hasCustomColors ? resolved.filled_stamp_bg : undefined}
+          emptyBg={hasCustomColors ? resolved.empty_stamp_bg : undefined}
+          stampIcon={resolved.stamp_icon}
+          stampShape={resolved.stamp_shape}
+        />
+        {showRedeem && (
+          <Pressable
+            onPress={onRedeemPress}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              alignSelf: 'center',
+              gap: 6,
+              paddingHorizontal: 14,
+              paddingVertical: 6,
+              borderRadius: 16,
+              backgroundColor: resolved.filled_stamp_bg ?? '#4F46E5',
+              marginTop: 4,
+            }}
+          >
+            <Gift
+              size={14}
+              color={resolved.filled_stamp_color ?? '#fff'}
+              weight="fill"
+            />
+            <Text
+              style={{
+                fontSize: 13,
+                fontWeight: '600',
+                color: resolved.filled_stamp_color ?? '#fff',
+              }}
+            >
+              {t('rewards.redeem')}
+            </Text>
+          </Pressable>
+        )}
       </View>
-      <StampGrid current={currentStamps} target={targetStamps} />
-      <Text style={styles.progress}>
-        {currentStamps} / {targetStamps}
-      </Text>
-    </TouchableOpacity>
+    </View>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 16,
-    marginVertical: 8,
-    marginHorizontal: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  header: { marginBottom: 12 },
-  businessName: { fontSize: 18, fontWeight: '700', color: '#1a1a1a' },
-  programName: { fontSize: 14, color: '#666', marginTop: 2 },
-  progress: { textAlign: 'center', marginTop: 8, fontSize: 14, color: '#888' },
-});

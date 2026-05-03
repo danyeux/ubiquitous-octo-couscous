@@ -4,17 +4,12 @@ import { RULE_OPERATORS, RULE_ACTION_TYPES, RULE_CONDITION_FIELDS } from '../con
 export const ruleConditionSchema = z.object({
   field: z.enum(RULE_CONDITION_FIELDS),
   operator: z.enum(RULE_OPERATORS),
-  value: z.union([
-    z.string(),
-    z.number(),
-    z.boolean(),
-    z.array(z.string()),
-  ]),
+  value: z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]),
 });
 
 export const ruleActionSchema = z.object({
   type: z.enum(RULE_ACTION_TYPES),
-  params: z.record(z.unknown()),
+  params: z.record(z.string(), z.unknown()),
 });
 
 export const ruleSchema = z.object({

@@ -1,16 +1,23 @@
 import { describe, it, expect } from 'vitest';
-import { createProgramSchema, updateProgramSchema } from '../loyalty-program';
+import { createProgramSchema, updateProgramSchema, modifiersSchema, cardThemeSchema } from '../loyalty-program';
+
+const VALID_MODIFIERS = {
+  stack_bonuses: false,
+  first_visit_double: { enabled: false },
+  streak_bonus: { enabled: false, required_streak: 3, period: 'day' as const, bonus_stamps: 1 },
+  lucky_double: { enabled: false, chance_percent: 10 },
+};
 
 describe('createProgramSchema', () => {
   const validStampProgram = {
-    name: 'Coffee Loyalty',
+    reward: 'Free coffee',
     program_type: 'stamps' as const,
     stamp_target: 10,
     collection_methods: ['nfc'] as const,
   };
 
   const validPointsProgram = {
-    name: 'Points Program',
+    reward: 'Points discount',
     program_type: 'points' as const,
     point_ratio: 1.5,
     collection_methods: ['pos_api'] as const,
@@ -28,7 +35,7 @@ describe('createProgramSchema', () => {
 
   it('requires stamp_target for stamp programs', () => {
     const result = createProgramSchema.safeParse({
-      name: 'No Target',
+      reward: 'No Target',
       program_type: 'stamps',
       collection_methods: ['nfc'],
     });
@@ -67,10 +74,34 @@ describe('createProgramSchema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('rejects stamp_target over 100', () => {
+  it('accepts stamp_target of 5 (min)', () => {
     const result = createProgramSchema.safeParse({
       ...validStampProgram,
-      stamp_target: 101,
+      stamp_target: 5,
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('accepts stamp_target of 12 (max)', () => {
+    const result = createProgramSchema.safeParse({
+      ...validStampProgram,
+      stamp_target: 12,
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects stamp_target of 4', () => {
+    const result = createProgramSchema.safeParse({
+      ...validStampProgram,
+      stamp_target: 4,
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects stamp_target of 13', () => {
+    const result = createProgramSchema.safeParse({
+      ...validStampProgram,
+      stamp_target: 13,
     });
     expect(result.success).toBe(false);
   });
@@ -90,11 +121,22 @@ describe('createProgramSchema', () => {
       expect(result.data.is_active).toBe(true);
     }
   });
+
+  it('accepts program creation with modifiers', () => {
+    const result = createProgramSchema.safeParse({
+      ...validStampProgram,
+      modifiers: {
+        ...VALID_MODIFIERS,
+        first_visit_double: { enabled: true },
+      },
+    });
+    expect(result.success).toBe(true);
+  });
 });
 
 describe('updateProgramSchema', () => {
   it('accepts partial updates', () => {
-    const result = updateProgramSchema.safeParse({ name: 'Updated Name' });
+    const result = updateProgramSchema.safeParse({ reward: 'Updated Reward' });
     expect(result.success).toBe(true);
   });
 
@@ -107,4 +149,312 @@ describe('updateProgramSchema', () => {
     const result = updateProgramSchema.safeParse({ collection_methods: ['invalid'] });
     expect(result.success).toBe(false);
   });
+
+  it('strips program_type from update (immutable after creation)', () => {
+    const result = updateProgramSchema.safeParse({ program_type: 'points', reward: 'Test' });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data).not.toHaveProperty('program_type');
+    }
+  });
+
+  it('rejects stamp_target of 0', () => {
+    const result = updateProgramSchema.safeParse({ stamp_target: 0 });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects negative stamp_target', () => {
+    const result = updateProgramSchema.safeParse({ stamp_target: -5 });
+    expect(result.success).toBe(false);
+  });
+
+  it('accepts valid stamp_target update', () => {
+    const result = updateProgramSchema.safeParse({ stamp_target: 8 });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects stamp_target of 13', () => {
+    const result = updateProgramSchema.safeParse({ stamp_target: 13 });
+    expect(result.success).toBe(false);
+  });
+
+  it('accepts is_active toggle', () => {
+    const result = updateProgramSchema.safeParse({ is_active: false });
+    expect(result.success).toBe(true);
+  });
+
+  it('accepts full modifiers in update', () => {
+    const result = updateProgramSchema.safeParse({
+      modifiers: {
+        ...VALID_MODIFIERS,
+        first_visit_double: { enabled: true },
+        lucky_double: { enabled: true, chance_percent: 15 },
+      },
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('accepts update without modifiers', () => {
+    const result = updateProgramSchema.safeParse({ reward: 'Test' });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.modifiers).toBeUndefined();
+    }
+  });
 });
+
+describe('modifiersSchema', () => {
+  it('accepts full valid modifiers', () => {
+    const result = modifiersSchema.safeParse(VALID_MODIFIERS);
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects partial modifiers (missing fields)', () => {
+    const result = modifiersSchema.safeParse({
+      first_visit_double: { enabled: true },
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects empty object', () => {
+    const result = modifiersSchema.safeParse({});
+    expect(result.success).toBe(false);
+  });
+
+  it('accepts first_visit_double enabled', () => {
+    const result = modifiersSchema.safeParse({
+      ...VALID_MODIFIERS,
+      first_visit_double: { enabled: true },
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('accepts fully configured streak_bonus', () => {
+    const result = modifiersSchema.safeParse({
+      ...VALID_MODIFIERS,
+      streak_bonus: {
+        enabled: true,
+        required_streak: 3,
+        period: 'day',
+        bonus_stamps: 1,
+      },
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects streak_bonus with missing required fields', () => {
+    const result = modifiersSchema.safeParse({
+      ...VALID_MODIFIERS,
+      streak_bonus: { enabled: true },
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects streak_bonus with invalid period', () => {
+    const result = modifiersSchema.safeParse({
+      ...VALID_MODIFIERS,
+      streak_bonus: {
+        enabled: true,
+        required_streak: 3,
+        period: 'year',
+        bonus_stamps: 1,
+      },
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects streak required_streak below 2', () => {
+    const result = modifiersSchema.safeParse({
+      ...VALID_MODIFIERS,
+      streak_bonus: {
+        enabled: true,
+        required_streak: 1,
+        period: 'day',
+        bonus_stamps: 1,
+      },
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('accepts lucky_double with valid chance', () => {
+    const result = modifiersSchema.safeParse({
+      ...VALID_MODIFIERS,
+      lucky_double: { enabled: true, chance_percent: 10 },
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects lucky_double with missing chance_percent', () => {
+    const result = modifiersSchema.safeParse({
+      ...VALID_MODIFIERS,
+      lucky_double: { enabled: true },
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('accepts lucky_double chance up to 100', () => {
+    const result = modifiersSchema.safeParse({
+      ...VALID_MODIFIERS,
+      lucky_double: { enabled: true, chance_percent: 100 },
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects lucky_double chance over 100', () => {
+    const result = modifiersSchema.safeParse({
+      ...VALID_MODIFIERS,
+      lucky_double: { enabled: true, chance_percent: 101 },
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('accepts all modifiers with stacking', () => {
+    const result = modifiersSchema.safeParse({
+      stack_bonuses: true,
+      first_visit_double: { enabled: true },
+      streak_bonus: {
+        enabled: true,
+        required_streak: 5,
+        period: 'week',
+        bonus_stamps: 2,
+      },
+      lucky_double: { enabled: true, chance_percent: 25 },
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('round-trips cleanly through parse', () => {
+    const input = {
+      ...VALID_MODIFIERS,
+      first_visit_double: { enabled: true },
+    };
+    const result = modifiersSchema.safeParse(input);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data).toEqual(input);
+    }
+  });
+});
+
+describe('cardThemeSchema', () => {
+  it('accepts empty object', () => {
+    const result = cardThemeSchema.safeParse({});
+    expect(result.success).toBe(true);
+  });
+
+  it('accepts valid hex colors', () => {
+    const result = cardThemeSchema.safeParse({
+      accent_color: '#FF5500',
+      filled_stamp_color: '#17C964',
+      empty_stamp_color: '#D4D4D8',
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('accepts lowercase hex colors', () => {
+    const result = cardThemeSchema.safeParse({ accent_color: '#ff5500' });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects invalid hex color (no #)', () => {
+    const result = cardThemeSchema.safeParse({ accent_color: 'FF5500' });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects short hex color', () => {
+    const result = cardThemeSchema.safeParse({ accent_color: '#F50' });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects non-hex characters', () => {
+    const result = cardThemeSchema.safeParse({ accent_color: '#GGGGGG' });
+    expect(result.success).toBe(false);
+  });
+
+  it('accepts valid stamp icon', () => {
+    const result = cardThemeSchema.safeParse({ stamp_icon: 'coffee' });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects unknown stamp icon', () => {
+    const result = cardThemeSchema.safeParse({ stamp_icon: 'unknown_icon' });
+    expect(result.success).toBe(false);
+  });
+
+  it('accepts nullable card_bg_color', () => {
+    const result = cardThemeSchema.safeParse({ card_bg_color: null });
+    expect(result.success).toBe(true);
+  });
+
+  it('accepts nullable complete_border_color', () => {
+    const result = cardThemeSchema.safeParse({ complete_border_color: null });
+    expect(result.success).toBe(true);
+  });
+
+  it('accepts full theme', () => {
+    const result = cardThemeSchema.safeParse({
+      accent_color: '#4F46E5',
+      card_bg_color: '#1A1A2E',
+      filled_stamp_color: '#17C964',
+      empty_stamp_color: '#D4D4D8',
+      stamp_icon: 'star',
+      complete_border_color: '#17C964',
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('round-trips cleanly', () => {
+    const input = { accent_color: '#FF0000', stamp_icon: 'heart' as const };
+    const result = cardThemeSchema.safeParse(input);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data).toEqual(input);
+    }
+  });
+
+  it('works in createProgramSchema', () => {
+    const result = createProgramSchema.safeParse({
+      reward: 'Themed reward',
+      program_type: 'stamps',
+      stamp_target: 10,
+      collection_methods: ['nfc'],
+      card_theme: { accent_color: '#FF5500', stamp_icon: 'coffee' },
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('works in updateProgramSchema', () => {
+    const result = updateProgramSchema.safeParse({
+      card_theme: { filled_stamp_color: '#FF0000' },
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('accepts filled_stamp_bg and empty_stamp_bg', () => {
+    const result = cardThemeSchema.safeParse({
+      filled_stamp_bg: '#17C964',
+      empty_stamp_bg: '#D4D4D8',
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('accepts valid stamp_shape', () => {
+    for (const shape of ['circle', 'rounded', 'square']) {
+      const result = cardThemeSchema.safeParse({ stamp_shape: shape });
+      expect(result.success).toBe(true);
+    }
+  });
+
+  it('rejects invalid stamp_shape', () => {
+    const result = cardThemeSchema.safeParse({ stamp_shape: 'triangle' });
+    expect(result.success).toBe(false);
+  });
+
+  it('accepts expanded icon set keys', () => {
+    for (const icon of ['coffee', 'hamburger', 'barbell', 'crown', 'seal-check']) {
+      const result = cardThemeSchema.safeParse({ stamp_icon: icon });
+      expect(result.success).toBe(true);
+    }
+  });
+});
+

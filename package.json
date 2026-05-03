@@ -10,14 +10,26 @@
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
+    "test:web": "pnpm --filter @bonuscard/web test",
+    "test:mobile": "pnpm --filter @bonuscard/mobile test",
+    "test:e2e:web": "maestro test maestro/flows/web",
+    "test:e2e:mobile": "maestro test maestro/flows/mobile",
+    "test:e2e": "maestro test maestro/flows",
     "db:migrate": "cd packages/supabase && supabase db push",
     "db:reset": "cd packages/supabase && supabase db reset",
     "db:seed": "cd packages/supabase && supabase db seed",
     "i18n:check": "node scripts/check-i18n-keys.mjs"
   },
   "engines": {
-    "node": ">=18",
-    "pnpm": ">=8"
+    "node": ">=20.9.0",
+    "pnpm": ">=9"
   },
-  "packageManager": "pnpm@9.1.0"
+  "packageManager": "pnpm@9.1.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "heroui-pro",
+      "@heroui-pro/react",
+      "heroui-native-pro"
+    ]
+  }
 }

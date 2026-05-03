@@ -46,10 +46,14 @@ export async function processQueue(
         await removeFromQueue(event.id);
         processed++;
       }
-    } catch {
-      // Will retry on next sync
+    } catch (err) {
+      console.warn('[offline-queue] Sync failed, will retry:', err);
     }
   }
 
   return processed;
+}
+
+export async function clearAll(): Promise<void> {
+  await AsyncStorage.removeItem(QUEUE_KEY);
 }

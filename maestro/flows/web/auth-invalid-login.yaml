@@ -1,0 +1,15 @@
+url: ${WEB_URL}/login
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    css: '[data-testid="login-form"]'
+- tapOn:
+    css: '[data-testid="login-email-input"]'
+- inputText: invalid@example.com
+- tapOn:
+    css: '[data-testid="login-password-input"]'
+- inputText: wrong-password
+- tapOn:
+    css: '[data-testid="login-submit-button"]'
+- assertVisible: Invalid

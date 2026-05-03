@@ -1,5 +1,5 @@
 import { serve } from 'https://deno.land/std@0.208.0/http/server.ts';
-import { corsHeaders, handleCors } from '../_shared/cors.ts';
+import { handleCors, jsonHeaders } from '../_shared/cors.ts';
 
 /**
  * Health check endpoint.
@@ -13,8 +13,7 @@ serve(async (req) => {
     JSON.stringify({
       status: 'ok',
       timestamp: new Date().toISOString(),
-      version: '1.0.0',
     }),
-    { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+    { status: 200, headers: jsonHeaders(req) },
   );
 });

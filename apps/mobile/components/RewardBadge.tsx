@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text } from 'react-native';
+import { Chip } from 'heroui-native/chip';
+import { Gift, CheckCircle, Clock } from 'phosphor-react-native';
 
 export interface RewardBadgeProps {
   rewardType: string;
@@ -7,31 +9,40 @@ export interface RewardBadgeProps {
   expiresAt?: string;
 }
 
+const statusConfig = {
+  available: { color: 'success' as const, iconColor: '#10b981' },
+  redeemed: { color: 'default' as const, iconColor: '#6b7280' },
+  expired: { color: 'danger' as const, iconColor: '#ef4444' },
+};
+
+const StatusIcon = ({ status, color }: { status: string; color: string }) => {
+  switch (status) {
+    case 'redeemed':
+      return <CheckCircle size={24} color={color} weight="fill" />;
+    case 'expired':
+      return <Clock size={24} color={color} />;
+    default:
+      return <Gift size={24} color={color} weight="fill" />;
+  }
+};
+
 export function RewardBadge({ rewardType, status, expiresAt }: RewardBadgeProps) {
+  const config = statusConfig[status];
+
   return (
-    <View style={[styles.badge, styles[status]]}>
-      <Text style={styles.icon}>🎁</Text>
-      <Text style={styles.type}>{rewardType}</Text>
-      <Text style={styles.status}>{status}</Text>
-      {expiresAt && status === 'available' && (
-        <Text style={styles.expires}>Expires: {new Date(expiresAt).toLocaleDateString()}</Text>
-      )}
+    <View className="flex-row items-center gap-3 p-3 rounded-xl bg-default/50">
+      <StatusIcon status={status} color={config.iconColor} />
+      <View className="flex-1">
+        <Text className="text-sm font-semibold text-foreground">{rewardType}</Text>
+        {expiresAt && status === 'available' && (
+          <Text className="text-xs text-muted mt-0.5">
+            Expires: {new Date(expiresAt).toLocaleDateString()}
+          </Text>
+        )}
+      </View>
+      <Chip color={config.color}>
+        <Chip.Label>{status}</Chip.Label>
+      </Chip>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  badge: {
-    padding: 12,
-    borderRadius: 12,
-    alignItems: 'center',
-    margin: 4,
-  },
-  available: { backgroundColor: '#E8F5E9' },
-  redeemed: { backgroundColor: '#E3F2FD', opacity: 0.7 },
-  expired: { backgroundColor: '#FFEBEE', opacity: 0.5 },
-  icon: { fontSize: 24 },
-  type: { fontSize: 14, fontWeight: '600', marginTop: 4 },
-  status: { fontSize: 12, color: '#666', marginTop: 2 },
-  expires: { fontSize: 10, color: '#999', marginTop: 2 },
-});

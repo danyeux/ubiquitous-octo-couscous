@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto';
+
 /**
  * Reward code generation and validation utilities.
  *
@@ -14,18 +16,16 @@ export interface RewardCodeOptions {
 }
 
 /**
- * Generates a unique, human-readable reward code.
- *
- * TODO: Implement cryptographically random code generation.
+ * Generates a unique, human-readable reward code using crypto-secure randomness.
  */
 export function generateRewardCode(options: RewardCodeOptions = {}): string {
   const { length = DEFAULT_CODE_LENGTH, prefix = 'RW' } = options;
 
-  // TODO: Replace with crypto.getRandomValues for production use
+  const bytes = randomBytes(length);
+
   let code = '';
   for (let i = 0; i < length; i++) {
-    const randomIndex = Math.floor(Math.random() * CODE_ALPHABET.length);
-    code += CODE_ALPHABET[randomIndex];
+    code += CODE_ALPHABET[bytes[i]! % CODE_ALPHABET.length];
   }
 
   return `${prefix}-${code}`;

@@ -7,7 +7,7 @@ export const transactionEventSchema = z.object({
   event_type: z.string(),
   value: z.number().min(0),
   source: z.enum(['nfc', 'qr', 'pos_api', 'web_widget', 'manual', 'merge']),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const collectionEventSchema = z.object({
@@ -16,16 +16,18 @@ export const collectionEventSchema = z.object({
   customer_id: z.string().uuid(),
   value: z.number().min(1).default(1),
   timestamp: z.string().datetime().optional(),
-  metadata: z.object({
-    nfc_uid: z.string().optional(),
-    nfc_counter: z.number().int().min(0).optional(),
-    nfc_cmac: z.string().optional(),
-    qr_code: z.string().optional(),
-    totp_code: z.string().length(6).optional(),
-    api_key_id: z.string().uuid().optional(),
-    widget_origin: z.string().url().optional(),
-    operator_id: z.string().uuid().optional(),
-  }).optional(),
+  metadata: z
+    .object({
+      nfc_uid: z.string().optional(),
+      nfc_counter: z.number().int().min(0).optional(),
+      nfc_cmac: z.string().optional(),
+      qr_code: z.string().optional(),
+      totp_code: z.string().length(6).optional(),
+      api_key_id: z.string().uuid().optional(),
+      widget_origin: z.string().url().optional(),
+      operator_id: z.string().uuid().optional(),
+    })
+    .optional(),
 });
 
 export type TransactionEventSchemaType = z.infer<typeof transactionEventSchema>;

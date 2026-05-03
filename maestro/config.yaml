@@ -1,0 +1,7 @@
+flows:
+  - flows/*
+env:
+  WEB_URL: http://localhost:3000
+  MOBILE_APP_ID: app.bonuscard.mobile
+  TEST_USER_EMAIL: owner@example.com
+  TEST_USER_PASSWORD: password123

@@ -1,51 +1,100 @@
 import React from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
+import { Alert } from 'heroui-native/alert';
+import { Button } from 'heroui-native/button';
+import { Spinner } from 'heroui-native/spinner';
+import { Chip } from 'heroui-native/chip';
+import { useTranslation } from 'react-i18next';
+import { CheckCircle, Lightning, Clover, Star } from 'phosphor-react-native';
+import { useThemeColor } from '@/hooks/useThemeColor';
 import { useNFC } from '../hooks/useNFC';
 
 export interface NFCReaderProps {
-  onRead: (data: string) => void;
+  onCollected?: () => void;
 }
 
-export function NFCReader({ onRead }: NFCReaderProps) {
-  const { isScanning, error, startScan } = useNFC({
-    onTagRead: (tagData) => {
-      const nfcUrl = `https://bonuscard.app/nfc?uid=${tagData.uid}&ctr=${tagData.counter.toString(16)}&cmac=${tagData.cmac}`;
-      onRead(nfcUrl);
-    },
-  });
+export function NFCReader({ onCollected }: NFCReaderProps) {
+  const { t } = useTranslation();
+  const accentColor = useThemeColor('accent');
+  const successColor = useThemeColor('success');
+  const { isScanning, result, error, startScan } = useNFC();
+
+  React.useEffect(() => {
+    if (result?.success) {
+      onCollected?.();
+    }
+  }, [onCollected, result]);
 
   return (
-    <View style={styles.container}>
+    <View className="items-center justify-center p-8">
       {isScanning ? (
         <>
-          <ActivityIndicator size="large" color="#4CAF50" />
-          <Text style={styles.text}>Hold your phone near the NFC tag...</Text>
+          <Spinner size="lg" />
+          <Text className="text-base text-muted mt-4 text-center">{t('scan.nfcHoldNearTag')}</Text>
         </>
+      ) : result?.success ? (
+        <View className="items-center gap-3">
+          <CheckCircle size={56} color={successColor} weight="fill" />
+          <Text className="text-xl font-semibold text-success">
+            {(result.effectiveValue ?? 1) > 1
+              ? t('scan.stamps_collected_count', { count: result.effectiveValue ?? 1 })
+              : t('scan.success')}
+          </Text>
+          {result.stampsCollected != null ? (
+            <Text className="text-base text-muted">
+              {t('scan.collectedTotal', { count: result.stampsCollected })}
+            </Text>
+          ) : null}
+          {result.appliedModifiers?.length ? (
+            <View className="flex-row flex-wrap justify-center gap-2">
+              {result.appliedModifiers.includes('first_visit_double') ? (
+                <Chip color="accent">
+                  <Star size={14} color={accentColor} weight="fill" />
+                  <Chip.Label>{t('scan.modifier_first_visit')}</Chip.Label>
+                </Chip>
+              ) : null}
+              {result.appliedModifiers.includes('streak_bonus') ? (
+                <Chip color="accent">
+                  <Lightning size={14} color={accentColor} weight="fill" />
+                  <Chip.Label>{t('scan.modifier_streak')}</Chip.Label>
+                </Chip>
+              ) : null}
+              {result.appliedModifiers.includes('lucky_double') ? (
+                <Chip color="accent">
+                  <Clover size={14} color={accentColor} weight="fill" />
+                  <Chip.Label>{t('scan.modifier_lucky')}</Chip.Label>
+                </Chip>
+              ) : null}
+            </View>
+          ) : null}
+          {result.rewardGranted ? (
+            <Chip color="accent">
+              <Chip.Label>{t('scan.rewardEarned')}</Chip.Label>
+            </Chip>
+          ) : null}
+          <Button onPress={startScan} variant="outline">
+            <Button.Label>{t('scan.scanAgain')}</Button.Label>
+          </Button>
+        </View>
       ) : error ? (
         <>
-          <Text style={styles.error}>{error}</Text>
-          <TouchableOpacity style={styles.button} onPress={startScan}>
-            <Text style={styles.buttonText}>Try Again</Text>
-          </TouchableOpacity>
+          <Alert status="danger" className="w-full mb-4">
+            <Alert.Indicator />
+            <Alert.Content>
+              <Alert.Description>{t(error.key)}</Alert.Description>
+            </Alert.Content>
+          </Alert>
+          {error.retriable ? (
+            <Button onPress={startScan}>
+              <Button.Label>{t('common.retry')}</Button.Label>
+            </Button>
+          ) : null}
         </>
       ) : (
-        <TouchableOpacity style={styles.button} onPress={startScan}>
-          <Text style={styles.buttonText}>Tap to Scan NFC</Text>
-        </TouchableOpacity>
+        <Button size="lg" onPress={startScan}>
+          <Button.Label>{t('scan.startNfc')}</Button.Label>
+        </Button>
       )}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { alignItems: 'center', justifyContent: 'center', padding: 32 },
-  text: { fontSize: 16, color: '#666', marginTop: 16, textAlign: 'center' },
-  error: { fontSize: 14, color: '#D32F2F', textAlign: 'center', marginBottom: 16 },
-  button: {
-    backgroundColor: '#4F46E5',
-    borderRadius: 12,
-    paddingHorizontal: 32,
-    paddingVertical: 14,
-  },
-  buttonText: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
-});

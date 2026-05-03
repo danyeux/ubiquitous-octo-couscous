@@ -1,0 +1,16 @@
+appId: ${MOBILE_APP_ID}
+---
+- launchApp:
+    clearState: true
+- openLink: bonuscard:///(auth)/login
+- assertVisible:
+    id: login-screen
+- tapOn:
+    id: login-email-input
+- inputText: invalid@example.com
+- tapOn:
+    id: login-password-input
+- inputText: wrong-password
+- tapOn:
+    id: login-submit-button
+- assertVisible: Invalid email or password

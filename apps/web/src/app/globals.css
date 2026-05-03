@@ -1,0 +1,150 @@
+@import 'tailwindcss';
+@import '@heroui/styles';
+@import '@heroui-pro/react/css';
+
+:root,
+[data-theme='light'] {
+  --spacing: 0.25rem;
+  --accent: oklch(0.55 0.2 260);
+  --accent-foreground: oklch(0.99 0 0);
+  --info: oklch(0.68 0.135 214);
+  --info-foreground: oklch(0.99 0 0);
+  --highlight: oklch(0.63 0.185 332);
+  --highlight-foreground: oklch(0.99 0 0);
+  --feature: oklch(0.72 0.12 58);
+  --feature-foreground: oklch(0.21 0.006 286);
+  --background: oklch(0.985 0.005 260);
+  --foreground: oklch(0.21 0.006 286);
+  --surface: oklch(1 0 0);
+  --surface-foreground: oklch(0.21 0.006 286);
+  --overlay: oklch(1 0 0);
+  --overlay-foreground: oklch(0.21 0.006 286);
+  --default: oklch(0.94 0.001 286);
+  --default-foreground: oklch(0.21 0.006 286);
+  --muted: oklch(0.55 0.014 286);
+  --success: oklch(0.73 0.19 151);
+  --success-foreground: oklch(0.21 0.006 286);
+  --warning: oklch(0.78 0.16 72);
+  --warning-foreground: oklch(0.21 0.006 286);
+  --danger: oklch(0.65 0.23 26);
+  --danger-foreground: oklch(0.99 0 0);
+  --info-soft: color-mix(in oklab, var(--info) 16%, transparent);
+  --info-soft-foreground: var(--info);
+  --highlight-soft: color-mix(in oklab, var(--highlight) 16%, transparent);
+  --highlight-soft-foreground: var(--highlight);
+  --feature-soft: color-mix(in oklab, var(--feature) 18%, transparent);
+  --feature-soft-foreground: color-mix(in oklab, var(--feature) 88%, var(--foreground) 12%);
+  --border: oklch(0.5 0.06 260 / 22%);
+  --separator: oklch(0.92 0.004 286);
+  --focus: var(--accent);
+  --link: var(--accent);
+}
+
+[data-theme='dark'] {
+  --spacing: 0.25rem;
+  --accent: oklch(0.75 0.15 260);
+  --accent-foreground: oklch(0.15 0 0);
+  --info: oklch(0.79 0.105 214);
+  --info-foreground: oklch(0.15 0 0);
+  --highlight: oklch(0.76 0.145 332);
+  --highlight-foreground: oklch(0.15 0 0);
+  --feature: oklch(0.83 0.105 58);
+  --feature-foreground: oklch(0.15 0 0);
+  --background: oklch(0.14 0.02 260);
+  --foreground: oklch(0.99 0 0);
+  --surface: oklch(0.21 0.006 286);
+  --surface-foreground: oklch(0.99 0 0);
+  --overlay: oklch(0.22 0.006 286);
+  --overlay-foreground: oklch(0.99 0 0);
+  --default: oklch(0.27 0.006 286);
+  --default-foreground: oklch(0.99 0 0);
+  --muted: oklch(0.7 0.015 286);
+  --success: oklch(0.73 0.19 151);
+  --success-foreground: oklch(0.21 0.006 286);
+  --warning: oklch(0.82 0.14 76);
+  --warning-foreground: oklch(0.21 0.006 286);
+  --danger: oklch(0.59 0.2 25);
+  --danger-foreground: oklch(0.99 0 0);
+  --info-soft: color-mix(in oklab, var(--info) 20%, transparent);
+  --info-soft-foreground: var(--info);
+  --highlight-soft: color-mix(in oklab, var(--highlight) 20%, transparent);
+  --highlight-soft-foreground: var(--highlight);
+  --feature-soft: color-mix(in oklab, var(--feature) 22%, transparent);
+  --feature-soft-foreground: var(--feature);
+  --border: oklch(0.22 0.006 286);
+  --separator: oklch(0.22 0.006 286);
+  --focus: var(--accent);
+  --link: var(--accent);
+}
+
+@theme inline {
+  --font-sans: var(--font-fira-sans);
+
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-soft: var(--info-soft);
+  --color-info-soft-foreground: var(--info-soft-foreground);
+
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-highlight-soft: var(--highlight-soft);
+  --color-highlight-soft-foreground: var(--highlight-soft-foreground);
+
+  --color-feature: var(--feature);
+  --color-feature-foreground: var(--feature-foreground);
+  --color-feature-soft: var(--feature-soft);
+  --color-feature-soft-foreground: var(--feature-soft-foreground);
+}
+
+@layer base {
+  h3 {
+    font-size: 1.125rem;
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  .card {
+    padding: calc(var(--spacing) * 6);
+  }
+
+  .widget__header {
+    @apply h-10;
+  }
+
+  .chip--info-soft {
+    @apply !border-transparent !bg-info-soft !text-info-soft-foreground;
+  }
+
+  .chip--highlight-soft {
+    @apply !border-transparent !bg-highlight-soft !text-highlight-soft-foreground;
+  }
+
+  .chip--feature-soft {
+    @apply !border-transparent !bg-feature-soft !text-feature-soft-foreground;
+  }
+
+  .select--clearable [data-slot='select-trigger'] {
+    @apply pr-14;
+  }
+
+  .select-clear-button {
+    @apply absolute top-1/2 right-7 z-10 size-5 -translate-y-1/2;
+
+    [data-slot='close-button-icon'] {
+      @apply size-3;
+    }
+  }
+
+  .dashboard-kpi-chart {
+    pointer-events: none;
+  }
+
+  .dashboard-kpi-chart .recharts-surface,
+  .dashboard-kpi-chart .recharts-surface:focus,
+  .dashboard-kpi-chart .recharts-surface:focus-visible {
+    outline: none;
+  }
+}

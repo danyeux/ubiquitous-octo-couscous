@@ -28,21 +28,22 @@ export async function getCard(programId: string): Promise<StampCard | undefined>
 
 export async function addStamp(program: {
   programId: string;
-  businessName: string;
-  programName: string;
+  reward: string;
   targetStamps: number;
 }): Promise<StampCard> {
   const map = await readMap();
   const existing = map[program.programId];
 
-  const card: StampCard = {
+const card: StampCard = {
     id: program.programId,
     programId: program.programId,
-    businessName: program.businessName,
-    programName: program.programName,
+    businessId: '',
+    reward: program.reward,
     currentStamps: (existing?.currentStamps ?? 0) + 1,
     targetStamps: program.targetStamps,
     isAnonymous: true,
+    hasAvailableReward: false,
+    oldestAvailableReward: null,
   };
 
   map[program.programId] = card;
@@ -53,3 +54,4 @@ export async function addStamp(program: {
 export async function clearAll(): Promise<void> {
   await AsyncStorage.removeItem(STORAGE_KEY);
 }
+
