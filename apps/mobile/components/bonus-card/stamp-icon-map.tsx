@@ -1,4 +1,5 @@
-// SYNC: Icon keys must match apps/mobile/components/stamp-icon-map.tsx
+// SYNC WITH: apps/web/src/components/bonus-card/stamp-icon-map.tsx
+// Icon keys must stay aligned with packages/shared/src/constants/card-theme.ts STAMP_ICON_KEYS.
 import {
   // Food & Drink
   Coffee,
@@ -73,7 +74,7 @@ import {
   Storefront,
   MapPin,
   type Icon,
-} from '@phosphor-icons/react';
+} from 'phosphor-react-native';
 import type { StampIconKey } from '@bonuscard/shared';
 
 const STAMP_ICON_MAP: Record<StampIconKey, Icon> = {

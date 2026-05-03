@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Separator } from '@heroui/react';
 import {
   STAMP_ICON_CATEGORIES,
@@ -8,14 +8,18 @@ import {
   hexToHsl,
   hslToHex,
   HSL_LIMITS,
+  clampColorToGoodRange,
+  resolveBonusCardState,
+  type BonusCardState,
   type CardTheme,
   type StampIconKey,
   type StampShape,
   type StampIconCategory,
+  type ThemeMode,
 } from '@bonuscard/shared';
 import { useT } from '@/lib/i18n';
-import { STAMP_ICON_MAP } from './stamp-icon-map';
-import { CardPreview } from './card-preview';
+import { STAMP_ICON_MAP } from '@/components/bonus-card/stamp-icon-map';
+import { BonusCard } from '@/components/bonus-card/BonusCard';
 
 // ---------------------------------------------------------------------------
 // Category -> i18n key mapping
@@ -31,7 +35,8 @@ const CATEGORY_I18N: Record<StampIconCategory, string> = {
 };
 
 // ---------------------------------------------------------------------------
-// ColorPicker — curated swatches + advanced HSL sliders
+// ColorPicker — curated swatches + optional HSL fine-tune. Picked colors are
+// passed through clampColorToGoodRange() to avoid illegible extremes.
 // ---------------------------------------------------------------------------
 
 function ColorPicker({
@@ -39,11 +44,13 @@ function ColorPicker({
   value,
   onChange,
   nullable,
+  clamp = true,
 }: {
   label: string;
   value: string | null | undefined;
   onChange: (v: string | null) => void;
   nullable?: boolean;
+  clamp?: boolean;
 }) {
   const { t } = useT('program');
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -54,6 +61,8 @@ function ColorPicker({
     if (!hasValue) return { h: 220, s: 55, l: 45 };
     return hexToHsl(displayValue);
   }, [displayValue, hasValue]);
+
+  const apply = (hex: string) => onChange(clamp ? clampColorToGoodRange(hex) : hex);
 
   return (
     <div className="flex flex-col gap-2">
@@ -90,7 +99,7 @@ function ColorPicker({
                 type="button"
                 title={c.name}
                 aria-label={`${label}: ${c.name}`}
-                onClick={() => onChange(c.hex)}
+                onClick={() => apply(c.hex)}
                 className={`h-11 w-11 rounded-md border-2 transition-all hover:scale-110 ${
                   isSelected ? 'border-foreground scale-110' : 'border-transparent'
                 }`}
@@ -114,7 +123,6 @@ function ColorPicker({
             </span>
           </div>
 
-          {/* Hue */}
           <label className="flex flex-col gap-1">
             <span className="text-xs text-muted">Hue ({hsl.h}°)</span>
             <input
@@ -122,25 +130,12 @@ function ColorPicker({
               min={0}
               max={360}
               value={hsl.h}
-              onChange={(e) => onChange(hslToHex(Number(e.target.value), hsl.s, hsl.l))}
+              onChange={(e) => apply(hslToHex(Number(e.target.value), hsl.s, hsl.l))}
               className="w-full accent-accent"
-              style={{
-                background: `linear-gradient(to right,
-                  hsl(0,${hsl.s}%,${hsl.l}%),
-                  hsl(60,${hsl.s}%,${hsl.l}%),
-                  hsl(120,${hsl.s}%,${hsl.l}%),
-                  hsl(180,${hsl.s}%,${hsl.l}%),
-                  hsl(240,${hsl.s}%,${hsl.l}%),
-                  hsl(300,${hsl.s}%,${hsl.l}%),
-                  hsl(360,${hsl.s}%,${hsl.l}%))`,
-                borderRadius: '4px',
-                height: '8px',
-                appearance: 'none',
-              }}
+              style={{ height: 8, appearance: 'none' }}
             />
           </label>
 
-          {/* Saturation */}
           <label className="flex flex-col gap-1">
             <span className="text-xs text-muted">Saturation ({hsl.s}%)</span>
             <input
@@ -148,20 +143,12 @@ function ColorPicker({
               min={HSL_LIMITS.sMin}
               max={HSL_LIMITS.sMax}
               value={Math.max(HSL_LIMITS.sMin, Math.min(HSL_LIMITS.sMax, hsl.s))}
-              onChange={(e) => onChange(hslToHex(hsl.h, Number(e.target.value), hsl.l))}
+              onChange={(e) => apply(hslToHex(hsl.h, Number(e.target.value), hsl.l))}
               className="w-full accent-accent"
-              style={{
-                background: `linear-gradient(to right,
-                  hsl(${hsl.h},${HSL_LIMITS.sMin}%,${hsl.l}%),
-                  hsl(${hsl.h},${HSL_LIMITS.sMax}%,${hsl.l}%))`,
-                borderRadius: '4px',
-                height: '8px',
-                appearance: 'none',
-              }}
+              style={{ height: 8, appearance: 'none' }}
             />
           </label>
 
-          {/* Lightness */}
           <label className="flex flex-col gap-1">
             <span className="text-xs text-muted">Lightness ({hsl.l}%)</span>
             <input
@@ -169,16 +156,9 @@ function ColorPicker({
               min={HSL_LIMITS.lMin}
               max={HSL_LIMITS.lMax}
               value={Math.max(HSL_LIMITS.lMin, Math.min(HSL_LIMITS.lMax, hsl.l))}
-              onChange={(e) => onChange(hslToHex(hsl.h, hsl.s, Number(e.target.value)))}
+              onChange={(e) => apply(hslToHex(hsl.h, hsl.s, Number(e.target.value)))}
               className="w-full accent-accent"
-              style={{
-                background: `linear-gradient(to right,
-                  hsl(${hsl.h},${hsl.s}%,${HSL_LIMITS.lMin}%),
-                  hsl(${hsl.h},${hsl.s}%,${HSL_LIMITS.lMax}%))`,
-                borderRadius: '4px',
-                height: '8px',
-                appearance: 'none',
-              }}
+              style={{ height: 8, appearance: 'none' }}
             />
           </label>
         </div>
@@ -268,14 +248,52 @@ function IconPicker({
 }
 
 // ---------------------------------------------------------------------------
-// StampShapePicker
+// Segmented control — used for theme-mode + preview-state pickers.
 // ---------------------------------------------------------------------------
 
-const SHAPE_OPTIONS: { value: StampShape; radiusClass: string }[] = [
-  { value: 'circle', radiusClass: 'rounded-full' },
-  { value: 'rounded', radiusClass: 'rounded-lg' },
-  { value: 'square', radiusClass: 'rounded-sm' },
-];
+function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+  ariaLabel,
+}: {
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onChange: (next: T) => void;
+  ariaLabel: string;
+}) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label={ariaLabel}
+      className="inline-flex rounded-lg bg-background-secondary p-1"
+    >
+      {options.map((opt) => {
+        const isSelected = opt.value === value;
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            role="radio"
+            aria-checked={isSelected}
+            onClick={() => onChange(opt.value)}
+            className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+              isSelected
+                ? 'bg-surface text-foreground shadow-sm'
+                : 'text-muted hover:text-foreground'
+            }`}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// StampShapePicker — Auto / Circle / Pill
+// ---------------------------------------------------------------------------
 
 function StampShapePicker({
   value,
@@ -285,17 +303,25 @@ function StampShapePicker({
   onChange: (v: StampShape) => void;
 }) {
   const { t } = useT('program');
-  const selected = value ?? 'circle';
+  const selected = value ?? 'auto';
 
   const labelMap: Record<StampShape, string> = {
+    auto: t('shapeAuto'),
     circle: t('shapeCircle'),
-    rounded: t('shapeRounded'),
-    square: t('shapeSquare'),
+    pill: t('shapePill'),
+  };
+
+  // Pill renders wider than circle/auto; everything is fully rounded — the
+  // shape comes from the width:height ratio, not the radius.
+  const previewWidthClass: Record<StampShape, string> = {
+    auto: 'w-11',
+    circle: 'w-11',
+    pill: 'w-16',
   };
 
   return (
     <div className="flex gap-3">
-      {SHAPE_OPTIONS.map(({ value: shape, radiusClass }) => {
+      {(['auto', 'circle', 'pill'] as StampShape[]).map((shape) => {
         const isSelected = shape === selected;
         return (
           <button
@@ -309,7 +335,7 @@ function StampShapePicker({
                 : 'border-separator hover:border-border'
             }`}
           >
-            <div className={`h-11 w-11 bg-success ${radiusClass}`} />
+            <div className={`h-6 ${previewWidthClass[shape]} bg-success rounded-full`} />
             <span className="text-xs">{labelMap[shape]}</span>
           </button>
         );
@@ -317,6 +343,10 @@ function StampShapePicker({
     </div>
   );
 }
+
+// Module-level no-op so the demo Claim button has a stable referential
+// identity across re-renders (lets BonusCard's React.memo skip work).
+const noop = () => {};
 
 // ---------------------------------------------------------------------------
 // CardThemeSection — main export
@@ -327,46 +357,173 @@ interface CardThemeSectionProps {
   onChange: (theme: CardTheme) => void;
   reward?: string;
   stampTarget?: number;
+  /** Optional — fed into the demo BonusCard so the preview has a real name. */
+  businessName?: string;
 }
 
-export function CardThemeSection({ theme, onChange, reward, stampTarget }: CardThemeSectionProps) {
+export function CardThemeSection({
+  theme,
+  onChange,
+  reward,
+  stampTarget = 10,
+  businessName = 'Your Business',
+}: CardThemeSectionProps) {
   const { t } = useT('program');
 
-  function update(key: keyof CardTheme, value: string | null) {
+  // Preview-state controls — local UI state, not persisted.
+  const [previewState, setPreviewState] = useState<BonusCardState>('empty');
+  const [filledCount, setFilledCount] = useState(Math.max(1, Math.floor(stampTarget / 2)));
+
+  // When `targetStamps === 1` the In-progress state collapses to Empty —
+  // there is no in-between to show.
+  const isSingleTarget = stampTarget === 1;
+  const effectiveState: BonusCardState =
+    isSingleTarget && previewState === 'in_progress' ? 'empty' : previewState;
+  const concreteState = resolveBonusCardState(
+    effectiveState,
+    effectiveState === 'in_progress' ? filledCount : 0,
+    stampTarget,
+  );
+  const previewCurrent =
+    concreteState === 'complete'
+      ? stampTarget
+      : concreteState === 'empty'
+        ? 0
+        : Math.min(filledCount, stampTarget - 1);
+
+  const themeMode: ThemeMode = theme.theme_mode;
+
+  function update<K extends keyof CardTheme>(key: K, value: CardTheme[K]) {
     onChange({ ...theme, [key]: value });
   }
 
+  function setMode(next: ThemeMode) {
+    onChange({ ...theme, theme_mode: next });
+  }
+
+  const stateOptions: readonly { value: BonusCardState; label: string }[] = isSingleTarget
+    ? [
+        { value: 'empty', label: t('stateEmpty') },
+        { value: 'complete', label: t('stateComplete') },
+      ]
+    : [
+        { value: 'empty', label: t('stateEmpty') },
+        { value: 'in_progress', label: t('stateInProgress') },
+        { value: 'complete', label: t('stateComplete') },
+      ];
+
+  const themeModeOptions: readonly { value: ThemeMode; label: string }[] = [
+    { value: 'basic', label: t('themeModeBasic') },
+    { value: 'advanced', label: t('themeModeAdvanced') },
+  ];
+
   return (
     <div className="flex flex-col gap-5">
-      {/* Colour pickers */}
-      <div className="flex flex-col gap-4">
-        <ColorPicker
-          label={t('accentColor')}
-          value={theme.accent_color}
-          onChange={(v) => update('accent_color', v)}
-        />
-        <ColorPicker
-          label={t('cardBgColor')}
-          value={theme.card_bg_color}
-          onChange={(v) => update('card_bg_color', v)}
-          nullable
-        />
-        <ColorPicker
-          label={t('filledStampColor')}
-          value={theme.filled_stamp_color}
-          onChange={(v) => update('filled_stamp_color', v)}
-        />
-        <ColorPicker
-          label={t('filledStampBg')}
-          value={theme.filled_stamp_bg}
-          onChange={(v) => update('filled_stamp_bg', v)}
-        />
-        <ColorPicker
-          label={t('emptyStampBg')}
-          value={theme.empty_stamp_bg ?? theme.empty_stamp_color}
-          onChange={(v) => update('empty_stamp_bg', v)}
+      {/* Preview */}
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm font-medium">{t('cardPreview')}</p>
+          <Segmented
+            options={stateOptions}
+            value={previewState === 'auto' ? 'empty' : previewState}
+            onChange={(v) => setPreviewState(v)}
+            ariaLabel={t('previewState')}
+          />
+        </div>
+
+        <div className="flex justify-center">
+          <BonusCard
+            mode="demo"
+            businessName={businessName}
+            currentStamps={previewCurrent}
+            targetStamps={stampTarget}
+            rewardName={reward ?? ''}
+            cardTheme={theme}
+            state={concreteState}
+            onClaim={concreteState === 'complete' ? noop : undefined}
+          />
+        </div>
+
+        {previewState === 'in_progress' && !isSingleTarget && (
+          <label className="flex flex-col gap-1">
+            <span className="text-xs text-muted">
+              {t('previewFilledCount', { count: String(previewCurrent) })}
+            </span>
+            <input
+              type="range"
+              min={1}
+              max={Math.max(1, stampTarget - 1)}
+              value={Math.min(filledCount, stampTarget - 1)}
+              onChange={(e) => setFilledCount(Number(e.target.value))}
+              className="w-full accent-accent"
+              style={{ height: 8 }}
+            />
+          </label>
+        )}
+      </div>
+
+      <Separator />
+
+      {/* Theme mode toggle */}
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-medium">{t('themeMode')}</p>
+        <Segmented
+          options={themeModeOptions}
+          value={themeMode}
+          onChange={setMode}
+          ariaLabel={t('themeMode')}
         />
       </div>
+
+      {/* Color pickers — basic vs advanced. Both value sets remain on the
+          theme object so toggling preserves customizations on the inactive
+          side. */}
+      {themeMode === 'basic' ? (
+        <div className="flex flex-col gap-4">
+          <ColorPicker
+            label={t('primaryColor')}
+            value={theme.primary_color}
+            onChange={(v) => update('primary_color', v ?? undefined)}
+          />
+          <ColorPicker
+            label={t('secondaryColor')}
+            value={theme.secondary_color}
+            onChange={(v) => update('secondary_color', v ?? undefined)}
+          />
+        </div>
+      ) : (
+        <div className="flex flex-col gap-4">
+          <ColorPicker
+            label={t('filledStampBg')}
+            value={theme.filled_stamp_bg}
+            onChange={(v) => update('filled_stamp_bg', v ?? undefined)}
+          />
+          <ColorPicker
+            label={t('filledStampColor')}
+            value={theme.filled_stamp_color}
+            onChange={(v) => update('filled_stamp_color', v ?? undefined)}
+            clamp={false}
+          />
+          <ColorPicker
+            label={t('emptyStampBg')}
+            value={theme.empty_stamp_bg}
+            onChange={(v) => update('empty_stamp_bg', v ?? undefined)}
+            clamp={false}
+          />
+          <ColorPicker
+            label={t('cardBgColor')}
+            value={theme.card_bg_color}
+            onChange={(v) => update('card_bg_color', v)}
+            nullable
+          />
+          <ColorPicker
+            label={t('completeBorderColor')}
+            value={theme.complete_border_color}
+            onChange={(v) => update('complete_border_color', v)}
+            nullable
+          />
+        </div>
+      )}
 
       <Separator />
 
@@ -388,14 +545,6 @@ export function CardThemeSection({ theme, onChange, reward, stampTarget }: CardT
           value={theme.stamp_icon}
           onChange={(v) => onChange({ ...theme, stamp_icon: v })}
         />
-      </div>
-
-      <Separator />
-
-      {/* Preview */}
-      <div>
-        <p className="text-sm font-medium mb-3">{t('cardPreview')}</p>
-        <CardPreview theme={theme} reward={reward} stampTarget={stampTarget} />
       </div>
     </div>
   );

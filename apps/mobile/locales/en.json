@@ -147,5 +147,13 @@
     "save": "Save",
     "success": "Success",
     "close": "Close"
+  },
+  "card": {
+    "stamps_remaining_one": "1 more",
+    "stamps_remaining_few": "{{count}} more",
+    "stamps_remaining_other": "{{count}} more",
+    "claim": "Claim",
+    "complete": "Complete",
+    "aria_stamp_progress": "{{current}} of {{target}} stamps collected"
   }
 }

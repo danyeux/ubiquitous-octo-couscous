@@ -16,14 +16,19 @@ import {
   MapPin,
 } from 'phosphor-react-native';
 
-import { resolveCardTheme, type CardTheme, type PublicBusinessLocation } from '@bonuscard/shared';
+import {
+  DEFAULT_CARD_THEME,
+  resolveCardTheme,
+  type CardTheme,
+  type PublicBusinessLocation,
+} from '@bonuscard/shared';
 import { supabase } from '../../lib/supabase';
 import { getShopById } from '../../data/shops';
 import { getDeviceId } from '../../lib/device-id';
 import { useRewards } from '../../hooks/useRewards';
 import { useAuth } from '../../hooks/useAuth';
 import { useScan } from '../../lib/scan-context';
-import { StampCard } from '../../components/StampCard';
+import { BonusCard } from '../../components/bonus-card/BonusCard';
 import { RedeemBottomSheet } from '../../components/RedeemBottomSheet';
 import type { AvailableReward } from '../../hooks/useStamps';
 
@@ -31,7 +36,10 @@ type ShopDetail = {
   name: string;
   description: string | null;
   category: string;
+  /** Card header color, derived from the resolved theme. */
   accentColor: string;
+  /** logo_url ?? avatar_url ?? null */
+  logo: string | null;
   stampTarget: number;
   reward: string;
   cardTheme?: CardTheme;
@@ -42,6 +50,8 @@ type BusinessWithProgramsRow = {
   name: string;
   description: string | null;
   slug: string;
+  logo_url: string | null;
+  avatar_url: string | null;
   loyalty_programs: Array<{
     id: string;
     reward: string;
@@ -181,7 +191,7 @@ export default function ShopDetailScreen() {
           supabase
             .from('businesses')
             .select(
-              'name, description, slug, loyalty_programs(id, reward, stamp_target, program_type, card_theme)',
+              'name, description, slug, logo_url, avatar_url, loyalty_programs(id, reward, stamp_target, program_type, card_theme)',
             )
             .eq('id', id)
             .single(),
@@ -202,7 +212,8 @@ export default function ShopDetailScreen() {
             name: data.name,
             description: data.description,
             category: program?.program_type === 'stamps' ? 'Stamps' : 'Points',
-            accentColor: theme.accent_color,
+            accentColor: theme.filled_stamp_bg,
+            logo: data.logo_url ?? data.avatar_url ?? null,
             stampTarget: program?.stamp_target ?? 10,
             reward: program?.reward ?? 'Loyalty Program',
             cardTheme: program?.card_theme ?? undefined,
@@ -259,6 +270,7 @@ export default function ShopDetailScreen() {
           description: localShop.description,
           category: localShop.category,
           accentColor: localShop.accentColor,
+          logo: null,
           stampTarget: localShop.stampTarget,
           reward: 'Stamp Card',
           locations: [],
@@ -371,13 +383,14 @@ export default function ShopDetailScreen() {
 
       <View className="px-5 py-4">
         <Text className="text-sm font-medium text-muted mb-3">{t('shop.program')}</Text>
-        <StampCard
-          reward={shop.reward}
+        <BonusCard
+          businessName={shop.name}
+          businessLogo={shop.logo}
+          rewardName={shop.reward}
           currentStamps={currentStamps}
           targetStamps={shop.stampTarget}
-          cardTheme={shop.cardTheme}
-          hasAvailableReward={hasAvailableReward}
-          onRedeemPress={handleRedeemPress}
+          cardTheme={shop.cardTheme ?? DEFAULT_CARD_THEME}
+          onClaim={hasAvailableReward ? handleRedeemPress : undefined}
         />
       </View>
 

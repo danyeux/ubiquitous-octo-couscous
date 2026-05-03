@@ -38,6 +38,8 @@ const card: StampCard = {
     id: program.programId,
     programId: program.programId,
     businessId: '',
+    businessName: existing?.businessName ?? '',
+    businessLogo: existing?.businessLogo ?? null,
     reward: program.reward,
     currentStamps: (existing?.currentStamps ?? 0) + 1,
     targetStamps: program.targetStamps,

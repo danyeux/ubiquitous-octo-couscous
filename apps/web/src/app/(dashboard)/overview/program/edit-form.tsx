@@ -18,7 +18,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useT } from '@/lib/i18n';
 import { ModifiersSection, modifiersFromProgram, type ModifiersState } from './modifiers-section';
 import { CardThemeSection } from './card-theme-section';
-import type { CardTheme } from '@bonuscard/shared';
+import { DEFAULT_CARD_THEME, type CardTheme } from '@bonuscard/shared';
 
 type Program = {
   id: string;
@@ -31,7 +31,13 @@ type Program = {
   card_theme: CardTheme | null;
 };
 
-export function EditProgramForm({ program }: { program: Program }) {
+export function EditProgramForm({
+  program,
+  businessName,
+}: {
+  program: Program;
+  businessName: string;
+}) {
   const router = useRouter();
   const { t } = useT('program');
   const [error, setError] = useState('');
@@ -43,7 +49,9 @@ export function EditProgramForm({ program }: { program: Program }) {
   const [modifiers, setModifiers] = useState<ModifiersState>(
     modifiersFromProgram(program.modifiers),
   );
-  const [cardTheme, setCardTheme] = useState<CardTheme>((program.card_theme as CardTheme) ?? {});
+  const [cardTheme, setCardTheme] = useState<CardTheme>(
+    () => program.card_theme ?? { ...DEFAULT_CARD_THEME },
+  );
 
   const legacyMethods = useMemo(
     () => program.collection_methods.filter((method) => method !== 'nfc' && method !== 'qr'),
@@ -54,7 +62,7 @@ export function EditProgramForm({ program }: { program: Program }) {
     [program.modifiers],
   );
   const initialCardTheme = useMemo(
-    () => JSON.stringify((program.card_theme as CardTheme) ?? {}),
+    () => JSON.stringify(program.card_theme ?? { ...DEFAULT_CARD_THEME }),
     [program.card_theme],
   );
 
@@ -115,9 +123,7 @@ export function EditProgramForm({ program }: { program: Program }) {
       payload.modifiers = modifiers;
     }
 
-    if (Object.keys(cardTheme).length > 0) {
-      payload.card_theme = cardTheme;
-    }
+    payload.card_theme = cardTheme;
 
     const supabase = createClient();
     const { error: updateError } = await supabase
@@ -264,6 +270,7 @@ export function EditProgramForm({ program }: { program: Program }) {
           onChange={setCardTheme}
           reward={reward}
           stampTarget={program.program_type === 'stamps' ? stampTarget : undefined}
+          businessName={businessName}
         />
       </Card.Content>
     </Card>

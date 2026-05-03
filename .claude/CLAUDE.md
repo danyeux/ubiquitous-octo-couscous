@@ -161,7 +161,7 @@ pnpm --filter @bonuscard/shared test  # Run tests for a specific package
 - `(auth)/onboarding` — **Mandatory** unified place-first onboarding (Decision 016). Gates dashboard access for every authed user until `businesses.onboarded_at IS NOT NULL` AND at least one `business_locations` row with `status='published'` and `geo_point IS NOT NULL`. Google-Places-driven autocomplete + selected-place card; "I don't run a business — sign out" CTA appears prominently above the place search for mobile-only customers who landed here. Submission calls `POST /api/onboarding/complete` → `complete_business_onboarding()` RPC.
 - `(auth)/logout` — Idempotent sign-out (both GET + POST). Redirects to `/`.
 - `(dashboard)/overview` — Hub dashboard: metric cards (with "Details" drill-down links), program widget (with "Edit" link), activity grid, recent stamps
-- `(dashboard)/overview/program` — Single program page (edit if exists, create if not). Back button to overview. Card theme: 30 curated colors + HSL-constrained custom picker, 66 Phosphor icons in 6 categories with search, stamp shape (circle/rounded/square), separate filled stamp bg/icon color/empty stamp bg. Delete is type-to-confirm with CASCADE warning. Stamp modifiers (first_visit_double, streak_bonus, lucky_double) in separate card.
+- `(dashboard)/overview/program` — Single program page (edit if exists, create if not). Back button to overview. Card theme is schema v2 (`theme_mode: 'basic' | 'advanced'`, see Decision 018): basic mode picks `primary_color` + `secondary_color`; advanced mode exposes `filled_stamp_color`, `filled_stamp_bg`, `empty_stamp_bg`, `card_bg_color`, `complete_border_color`. Both value sets are stored independently so the toggle preserves customizations. 30 curated colors + HSL-constrained custom picker, 51 Phosphor icons in 6 categories with search, stamp shape `'auto' | 'circle' | 'pill'`. The editor preview is the same `<BonusCard mode="demo">` the customer-facing surfaces render, driven by a state constructor (Empty / In progress / Complete) + filled-count slider. Delete is type-to-confirm with CASCADE warning. Stamp modifiers (first_visit_double, streak_bonus, lucky_double) in separate card.
 - `(dashboard)/overview/program/qr` — QR code display with real-time rotation
 - `(dashboard)/overview/program/nfc` — NFC tag management (coming soon)
 - `(dashboard)/overview/program/methods` — Collection methods overview
@@ -204,7 +204,7 @@ pnpm --filter @bonuscard/shared test  # Run tests for a specific package
 - Rules engine integration in Edge Functions (engine exists in @bonuscard/shared but not called from edge functions)
 - Web Widget, Manual collection Edge Functions (POS API exists as transaction-event)
 - iOS App Clip (scaffold only)
-- Advanced program settings (terms) — card theme (colors, 66 icons, stamp shape), edit/delete, and stamp modifiers are implemented
+- Advanced program settings (terms) — card theme v2 (basic/advanced mode toggle, 30 curated colors, 51 icons, `auto/circle/pill` stamp shape, complete-border color), edit/delete, and stamp modifiers are implemented
 - Customer segmentation
 - Leaked password protection (Supabase Auth setting, not enabled)
 

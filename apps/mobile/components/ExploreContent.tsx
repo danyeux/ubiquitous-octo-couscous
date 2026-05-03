@@ -58,7 +58,7 @@ function mapToShop(row: PublicExploreBusiness): BusinessProgram {
       ? `${row.city_name} - ${row.location_count} locations`
       : row.representative_address,
     category: row.program_type === 'stamps' ? 'Stamps' : 'Points',
-    accentColor: theme.accent_color,
+    accentColor: theme.filled_stamp_bg,
     stampTarget: row.stamp_target ?? 10,
     programId: row.program_id,
     cityId: row.city_id,

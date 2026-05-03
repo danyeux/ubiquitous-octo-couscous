@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { COLLECTION_METHODS } from '../constants/collection-methods';
-import { STAMP_ICON_KEYS, STAMP_SHAPES } from '../constants/card-theme';
+import { STAMP_ICON_KEYS, STAMP_SHAPES, THEME_MODES } from '../constants/card-theme';
 
 const collectionMethodEnum = z.enum(COLLECTION_METHODS);
 
@@ -40,17 +40,24 @@ export type Modifiers = z.infer<typeof modifiersSchema>;
 const hexColorRegex = /^#[0-9A-Fa-f]{6}$/;
 const hexColor = z.string().regex(hexColorRegex, 'Must be a valid hex color (e.g. #FF5500)');
 
+// v2 schema: `theme_mode` drives whether basic (primary/secondary) or advanced
+// (granular per-element) fields are the source of truth. Both value sets are
+// kept on disk so toggling modes in the editor preserves customizations.
 export const cardThemeSchema = z.object({
-  accent_color: hexColor.optional(),
+  theme_mode: z.enum(THEME_MODES),
+  // Basic mode
+  primary_color: hexColor.optional(),
+  secondary_color: hexColor.optional(),
+  // Advanced mode
   card_bg_color: hexColor.nullable().optional(),
   filled_stamp_color: hexColor.optional(),
   filled_stamp_bg: hexColor.optional(),
-  empty_stamp_color: hexColor.optional(), // backward compat alias for empty_stamp_bg
   empty_stamp_bg: hexColor.optional(),
+  complete_border_color: hexColor.nullable().optional(),
+  // Common
   stamp_icon: z.enum(STAMP_ICON_KEYS).optional(),
   stamp_shape: z.enum(STAMP_SHAPES).optional(),
-  complete_border_color: hexColor.nullable().optional(),
-});
+}).strict();
 
 export type CardThemeSchema = z.infer<typeof cardThemeSchema>;
 

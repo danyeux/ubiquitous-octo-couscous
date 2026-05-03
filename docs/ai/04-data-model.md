@@ -58,6 +58,12 @@ Map the core backend entities, relationships, RPCs, and security assumptions tha
 - Loyalty program belonging to a business.
 - Supports `stamps` or `points`.
 - Configures collection methods and core reward thresholds/rules.
+- `card_theme` is JSONB, schema v2 (see Decision 018):
+  - Required: `theme_mode: 'basic' | 'advanced'`.
+  - Basic mode: `primary_color`, `secondary_color` (everything else is auto-derived at render time via `deriveBasicTheme()`).
+  - Advanced mode: `card_bg_color` (nullable), `filled_stamp_color`, `filled_stamp_bg`, `empty_stamp_bg`, `complete_border_color` (nullable).
+  - Common: `stamp_icon` (one of `STAMP_ICON_KEYS`), `stamp_shape: 'auto' | 'circle' | 'pill'`.
+  - Both basic and advanced value sets may be present simultaneously — the editor preserves the inactive set across mode toggles. Validation in `packages/shared/src/validation/loyalty-program.ts` uses `.strict()`, so legacy fields (`accent_color`, `empty_stamp_color`, `stamp_shape: 'rounded' | 'square'`) hard-error.
 
 ### `customer_cards`
 

@@ -147,5 +147,13 @@
     "save": "Ulozit",
     "success": "Uspech",
     "close": "Zavrit"
+  },
+  "card": {
+    "stamps_remaining_one": "Ještě 1",
+    "stamps_remaining_few": "Ještě {{count}}",
+    "stamps_remaining_other": "Ještě {{count}}",
+    "claim": "Vyzvednout",
+    "complete": "Hotovo",
+    "aria_stamp_progress": "{{current}} z {{target}} razítek nasbíráno"
   }
 }

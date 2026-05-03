@@ -336,75 +336,136 @@ describe('modifiersSchema', () => {
   });
 });
 
-describe('cardThemeSchema', () => {
-  it('accepts empty object', () => {
+describe('cardThemeSchema (v2)', () => {
+  it('requires theme_mode', () => {
     const result = cardThemeSchema.safeParse({});
-    expect(result.success).toBe(true);
+    expect(result.success).toBe(false);
   });
 
-  it('accepts valid hex colors', () => {
+  it('accepts a basic-mode theme', () => {
     const result = cardThemeSchema.safeParse({
-      accent_color: '#FF5500',
-      filled_stamp_color: '#17C964',
-      empty_stamp_color: '#D4D4D8',
+      theme_mode: 'basic',
+      primary_color: '#16A34A',
+      secondary_color: '#F0FDF4',
     });
     expect(result.success).toBe(true);
   });
 
-  it('accepts lowercase hex colors', () => {
-    const result = cardThemeSchema.safeParse({ accent_color: '#ff5500' });
+  it('accepts an advanced-mode theme', () => {
+    const result = cardThemeSchema.safeParse({
+      theme_mode: 'advanced',
+      filled_stamp_bg: '#17C964',
+      filled_stamp_color: '#FFFFFF',
+      empty_stamp_bg: '#D4D4D8',
+      card_bg_color: null,
+      complete_border_color: null,
+    });
     expect(result.success).toBe(true);
   });
 
-  it('rejects invalid hex color (no #)', () => {
-    const result = cardThemeSchema.safeParse({ accent_color: 'FF5500' });
+  it('accepts both value sets in storage (toggle preservation)', () => {
+    const result = cardThemeSchema.safeParse({
+      theme_mode: 'basic',
+      primary_color: '#16A34A',
+      secondary_color: '#F0FDF4',
+      filled_stamp_bg: '#17C964',
+      filled_stamp_color: '#FFFFFF',
+      empty_stamp_bg: '#D4D4D8',
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects unknown theme_mode', () => {
+    const result = cardThemeSchema.safeParse({ theme_mode: 'super' });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects legacy accent_color', () => {
+    const result = cardThemeSchema.safeParse({
+      theme_mode: 'advanced',
+      accent_color: '#FF5500',
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects legacy empty_stamp_color', () => {
+    const result = cardThemeSchema.safeParse({
+      theme_mode: 'advanced',
+      empty_stamp_color: '#D4D4D8',
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects legacy stamp_shape values rounded and square', () => {
+    expect(cardThemeSchema.safeParse({ theme_mode: 'basic', stamp_shape: 'rounded' }).success).toBe(false);
+    expect(cardThemeSchema.safeParse({ theme_mode: 'basic', stamp_shape: 'square' }).success).toBe(false);
+  });
+
+  it('accepts the new stamp_shape values', () => {
+    for (const shape of ['auto', 'circle', 'pill']) {
+      const result = cardThemeSchema.safeParse({ theme_mode: 'basic', stamp_shape: shape });
+      expect(result.success).toBe(true);
+    }
+  });
+
+  it('rejects invalid hex color', () => {
+    const result = cardThemeSchema.safeParse({
+      theme_mode: 'basic',
+      primary_color: 'FF5500',
+    });
     expect(result.success).toBe(false);
   });
 
   it('rejects short hex color', () => {
-    const result = cardThemeSchema.safeParse({ accent_color: '#F50' });
-    expect(result.success).toBe(false);
-  });
-
-  it('rejects non-hex characters', () => {
-    const result = cardThemeSchema.safeParse({ accent_color: '#GGGGGG' });
-    expect(result.success).toBe(false);
-  });
-
-  it('accepts valid stamp icon', () => {
-    const result = cardThemeSchema.safeParse({ stamp_icon: 'coffee' });
-    expect(result.success).toBe(true);
-  });
-
-  it('rejects unknown stamp icon', () => {
-    const result = cardThemeSchema.safeParse({ stamp_icon: 'unknown_icon' });
-    expect(result.success).toBe(false);
-  });
-
-  it('accepts nullable card_bg_color', () => {
-    const result = cardThemeSchema.safeParse({ card_bg_color: null });
-    expect(result.success).toBe(true);
-  });
-
-  it('accepts nullable complete_border_color', () => {
-    const result = cardThemeSchema.safeParse({ complete_border_color: null });
-    expect(result.success).toBe(true);
-  });
-
-  it('accepts full theme', () => {
     const result = cardThemeSchema.safeParse({
-      accent_color: '#4F46E5',
-      card_bg_color: '#1A1A2E',
-      filled_stamp_color: '#17C964',
-      empty_stamp_color: '#D4D4D8',
-      stamp_icon: 'star',
-      complete_border_color: '#17C964',
+      theme_mode: 'basic',
+      primary_color: '#F50',
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('accepts lowercase hex colors', () => {
+    const result = cardThemeSchema.safeParse({
+      theme_mode: 'basic',
+      primary_color: '#16a34a',
     });
     expect(result.success).toBe(true);
   });
 
+  it('accepts nullable card_bg_color and complete_border_color', () => {
+    const result = cardThemeSchema.safeParse({
+      theme_mode: 'advanced',
+      card_bg_color: null,
+      complete_border_color: null,
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects unknown stamp_icon', () => {
+    const result = cardThemeSchema.safeParse({
+      theme_mode: 'basic',
+      stamp_icon: 'unknown_icon',
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('accepts curated stamp_icon keys', () => {
+    for (const icon of ['coffee', 'hamburger', 'barbell', 'crown', 'seal-check']) {
+      const result = cardThemeSchema.safeParse({
+        theme_mode: 'basic',
+        stamp_icon: icon,
+      });
+      expect(result.success).toBe(true);
+    }
+  });
+
   it('round-trips cleanly', () => {
-    const input = { accent_color: '#FF0000', stamp_icon: 'heart' as const };
+    const input = {
+      theme_mode: 'basic' as const,
+      primary_color: '#16A34A',
+      stamp_icon: 'flower' as const,
+      stamp_shape: 'auto' as const,
+    };
     const result = cardThemeSchema.safeParse(input);
     expect(result.success).toBe(true);
     if (result.success) {
@@ -418,43 +479,16 @@ describe('cardThemeSchema', () => {
       program_type: 'stamps',
       stamp_target: 10,
       collection_methods: ['nfc'],
-      card_theme: { accent_color: '#FF5500', stamp_icon: 'coffee' },
+      card_theme: { theme_mode: 'basic', primary_color: '#FF5500', stamp_icon: 'coffee' },
     });
     expect(result.success).toBe(true);
   });
 
   it('works in updateProgramSchema', () => {
     const result = updateProgramSchema.safeParse({
-      card_theme: { filled_stamp_color: '#FF0000' },
+      card_theme: { theme_mode: 'advanced', filled_stamp_color: '#FF0000' },
     });
     expect(result.success).toBe(true);
-  });
-
-  it('accepts filled_stamp_bg and empty_stamp_bg', () => {
-    const result = cardThemeSchema.safeParse({
-      filled_stamp_bg: '#17C964',
-      empty_stamp_bg: '#D4D4D8',
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it('accepts valid stamp_shape', () => {
-    for (const shape of ['circle', 'rounded', 'square']) {
-      const result = cardThemeSchema.safeParse({ stamp_shape: shape });
-      expect(result.success).toBe(true);
-    }
-  });
-
-  it('rejects invalid stamp_shape', () => {
-    const result = cardThemeSchema.safeParse({ stamp_shape: 'triangle' });
-    expect(result.success).toBe(false);
-  });
-
-  it('accepts expanded icon set keys', () => {
-    for (const icon of ['coffee', 'hamburger', 'barbell', 'crown', 'seal-check']) {
-      const result = cardThemeSchema.safeParse({ stamp_icon: icon });
-      expect(result.success).toBe(true);
-    }
   });
 });
 

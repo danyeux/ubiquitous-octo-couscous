@@ -9,31 +9,18 @@ import { useToast } from 'heroui-native';
 import { useThemeColor } from '@/hooks/useThemeColor';
 import { GridFour, Scan } from 'phosphor-react-native';
 
+import { DEFAULT_CARD_THEME } from '@bonuscard/shared';
 import { useStamps, StampCard as StampCardType, AvailableReward } from '../hooks/useStamps';
 import { useRewards } from '../hooks/useRewards';
 import { useAuth } from '../hooks/useAuth';
-import { StampCard } from './StampCard';
+import { BonusCard } from './bonus-card/BonusCard';
 import { RedeemBottomSheet } from './RedeemBottomSheet';
 import { useScan } from '../lib/scan-context';
 
 function StampCardSkeleton() {
   return (
     <View className="mx-4 mb-3">
-      <Card>
-        <Card.Body>
-          <View className="gap-3">
-            <View className="flex-row items-center gap-2">
-              <Skeleton className="w-6 h-6 rounded-md" />
-              <Skeleton className="h-4 w-2/5 rounded-md" />
-            </View>
-            <View className="flex-row flex-wrap justify-center gap-2">
-              {Array.from({ length: 8 }, (_, i) => (
-                <Skeleton key={i} className="w-9 h-9 rounded-full" />
-              ))}
-            </View>
-          </View>
-        </Card.Body>
-      </Card>
+      <Skeleton style={{ aspectRatio: 1.588, width: '100%', borderRadius: 14 }} />
     </View>
   );
 }
@@ -46,20 +33,18 @@ const StampListItem = React.memo(function StampListItem({
   onRedeemPress?: () => void;
 }) {
   return (
-    <Pressable
-      onPress={() => router.push({ pathname: '/shop/[id]', params: { id: card.businessId } })}
-    >
-      <View className="mx-4 mb-3">
-        <StampCard
-          reward={card.reward}
-          currentStamps={card.currentStamps}
-          targetStamps={card.targetStamps}
-          cardTheme={card.cardTheme}
-          hasAvailableReward={card.hasAvailableReward}
-          onRedeemPress={onRedeemPress}
-        />
-      </View>
-    </Pressable>
+    <View className="mx-4 mb-3">
+      <BonusCard
+        businessName={card.businessName}
+        businessLogo={card.businessLogo}
+        rewardName={card.reward}
+        currentStamps={card.currentStamps}
+        targetStamps={card.targetStamps}
+        cardTheme={card.cardTheme ?? DEFAULT_CARD_THEME}
+        onPress={() => router.push({ pathname: '/shop/[id]', params: { id: card.businessId } })}
+        onClaim={card.hasAvailableReward && onRedeemPress ? onRedeemPress : undefined}
+      />
+    </View>
   );
 });
 

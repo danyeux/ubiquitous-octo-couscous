@@ -8,14 +8,16 @@ import { createProgramSchema } from '@bonuscard/shared';
 import { useT } from '@/lib/i18n';
 import { ModifiersSection, DEFAULT_MODIFIERS, type ModifiersState } from './modifiers-section';
 import { CardThemeSection } from './card-theme-section';
-import type { CardTheme } from '@bonuscard/shared';
+import { DEFAULT_CARD_THEME, type CardTheme } from '@bonuscard/shared';
 
 export function CreateProgramForm({
   businessId,
+  businessName,
   onSuccess,
   embedded,
 }: {
   businessId: string;
+  businessName: string;
   onSuccess?: () => void;
   embedded?: boolean;
 }) {
@@ -27,7 +29,7 @@ export function CreateProgramForm({
   const [stampTarget, setStampTarget] = useState(10);
   const [methods, setMethods] = useState<string[]>(['nfc', 'qr']);
   const [modifiers, setModifiers] = useState<ModifiersState>(DEFAULT_MODIFIERS);
-  const [cardTheme, setCardTheme] = useState<CardTheme>({});
+  const [cardTheme, setCardTheme] = useState<CardTheme>({ ...DEFAULT_CARD_THEME });
 
   function toggleMethod(method: string) {
     setMethods((prev) =>
@@ -47,7 +49,7 @@ export function CreateProgramForm({
       collection_methods: methods,
       is_active: true,
       modifiers,
-      card_theme: Object.keys(cardTheme).length > 0 ? cardTheme : undefined,
+      card_theme: cardTheme,
     });
 
     if (!parsed.success) {
@@ -174,7 +176,12 @@ export function CreateProgramForm({
         <Card.Description>{t('cardAppearanceDesc')}</Card.Description>
       </Card.Header>
       <Card.Content>
-        <CardThemeSection theme={cardTheme} onChange={setCardTheme} stampTarget={stampTarget} />
+        <CardThemeSection
+          theme={cardTheme}
+          onChange={setCardTheme}
+          stampTarget={stampTarget}
+          businessName={businessName}
+        />
       </Card.Content>
     </Card>
   );

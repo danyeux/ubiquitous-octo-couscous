@@ -111,6 +111,17 @@ Capture the implementation rules for web and mobile frontend work so changes sta
 - Do not hardcode new user-facing text if the surrounding feature is already localized.
 - Activity filters and search placeholder text are localized; extend the existing `activity` namespace instead of introducing page-specific ad hoc keys.
 
+## BonusCard Conventions
+
+- The customer-facing loyalty card visual is one component name (`BonusCard`) with two platform renderers: `apps/web/src/components/bonus-card/BonusCard.tsx` and `apps/mobile/components/bonus-card/BonusCard.tsx`. Cross-platform-safe primitives — `BonusCardProps`, `resolveBonusCardState()`, `computeStampLayout()`, `deriveBasicTheme()`, `getBusinessInitials()`, `CARD_ELEVATION` — live in `packages/shared/src/components/bonus-card/`.
+- The web editor preview, dashboard widget, and mobile cards list all render `BonusCard`. There is no `<CardPreview>` / `<StampCard>` / `<StampGrid>` anymore — `card-preview.tsx`, `StampCard.tsx`, and `StampGrid.tsx` have been deleted.
+- `BonusCardProps.cardTheme` is required and must be a valid v2 theme (`theme_mode` set). Callers seed new programs with `DEFAULT_CARD_THEME` from `@bonuscard/shared`. Resolved render values come from `resolveCardTheme()`.
+- `businessLogo` is `business.logo_url ?? business.avatar_url ?? null`. The component renders an initials chip when the resolved logo is null — never a broken image.
+- Use HeroUI design tokens (`--surface`, `--accent`, `--radius-lg`, `--border`) and HeroUI / HeroUI Native `<Button>` for the Claim CTA. Do not import HeroUI compound `<Card>` primitives inside BonusCard — the visual is hand-built so the same markup matches between platforms.
+- CR80 aspect (1.588:1) is enforced on every render surface, with 280–480 px width clamps. Card body always renders light (white surface) regardless of OS / app dark mode — cards are conceptually physical objects.
+- `stamp-icon-map.tsx` is colocated with each platform's BonusCard. Both files carry `// SYNC WITH:` comments and must stay aligned with `STAMP_ICON_KEYS` in `packages/shared/src/constants/card-theme.ts`.
+- The `card.*` i18n namespace (`apps/web/src/i18n/{cs,en}.json` and `apps/mobile/locales/{cs,en}.json`) owns BonusCard strings: `stamps_remaining_one/few/other`, `claim`, `complete`, `aria_stamp_progress`. Czech `_few` form is required for CLDR plurals 2–4.
+
 ## Activity History Conventions
 
 - `apps/web/src/app/(dashboard)/overview/activity/activity-table.tsx` is the full history renderer. Dashboard recent stamps uses `apps/web/src/app/(dashboard)/overview/recent-stamps-table.tsx` with the same mapped activity data and the `secondary` table variant.

@@ -6,16 +6,17 @@ import {
   Label,
   Link,
   NumberField,
-  ProgressCircle,
   Separator,
   Switch,
+  Tooltip,
 } from '@heroui/react';
 import { HoverCard, ItemCard, ItemCardGroup, PressableFeedback, Widget } from '@heroui-pro/react';
+import { Check, Info } from '@phosphor-icons/react';
 import { createClient } from '@/lib/supabase/client';
 import { useT } from '@/lib/i18n';
-import { CardPreview } from './program/card-preview';
+import { BonusCard } from '@/components/bonus-card/BonusCard';
 import { modifiersFromProgram, type ModifiersState } from './program/modifiers-section';
-import type { CardTheme } from '@bonuscard/shared';
+import { DEFAULT_CARD_THEME, type CardTheme } from '@bonuscard/shared';
 
 type Program = {
   id: string;
@@ -30,14 +31,16 @@ type Program = {
 
 interface ProgramWidgetProps {
   program: Program | null;
+  businessName: string;
+  businessLogo?: string | null;
 }
 
 type ModifierSettingsCard = 'streak' | 'lucky' | null;
-type ModifierSaveTarget = 'firstVisit' | 'streak' | 'lucky' | 'stack' | null;
 
 const MODIFIER_HOVER_CARD_CLASSNAME = 'w-[min(20rem,calc(100vw-2rem))]';
 const MODIFIER_ITEM_CLASSNAME = 'relative cursor-pointer overflow-hidden';
 const MODIFIER_HOVER_DELAY_MS = 150;
+const MODIFIER_SAVED_VISIBLE_MS = 3000;
 
 function ProgramLabel({ children }: { children: React.ReactNode }) {
   return <p className="text-xs font-medium uppercase tracking-wide text-muted">{children}</p>;
@@ -69,37 +72,65 @@ function stopModifierActionPropagation(event: React.MouseEvent) {
   event.stopPropagation();
 }
 
-function SavingIndicator({ label, show }: { label: string; show: boolean }) {
-  if (!show) return null;
-
+function ModifierInfoTooltip({ label, content }: { label: string; content: string }) {
   return (
-    <ProgressCircle isIndeterminate aria-label={label} size="sm">
-      <ProgressCircle.Track>
-        <ProgressCircle.TrackCircle />
-        <ProgressCircle.FillCircle />
-      </ProgressCircle.Track>
-    </ProgressCircle>
+    <Tooltip delay={0} closeDelay={100}>
+      <Tooltip.Trigger className="inline-flex items-center">
+        <button
+          type="button"
+          aria-label={label}
+          className="inline-flex size-4 shrink-0 cursor-help items-center justify-center rounded-full text-muted leading-none transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          onClick={stopModifierActionPropagation}
+        >
+          <Info aria-hidden size={14} weight="bold" />
+        </button>
+      </Tooltip.Trigger>
+      <Tooltip.Content showArrow placement="top" className="max-w-64 text-sm leading-snug">
+        <Tooltip.Arrow />
+        <p>{content}</p>
+      </Tooltip.Content>
+    </Tooltip>
+  );
+}
+
+function ModifierAction({ children }: { children: React.ReactNode }) {
+  return (
+    <ItemCard.Action className="flex items-center" onClick={stopModifierActionPropagation}>
+      {children}
+    </ItemCard.Action>
+  );
+}
+
+function ModifierSavedStatus({ label }: { label: string }) {
+  return (
+    <span
+      role="status"
+      className="inline-flex items-center gap-1.5 text-xs font-medium text-success animate-in fade-in-0 zoom-in-95 duration-150 motion-reduce:animate-none"
+    >
+      <Check aria-hidden size={14} weight="bold" />
+      {label}
+    </span>
   );
 }
 
 function ModifierTitle({
   children,
-  isSaving,
-  label,
+  info,
+  infoLabel,
 }: {
   children: React.ReactNode;
-  isSaving: boolean;
-  label: string;
+  info: string;
+  infoLabel: string;
 }) {
   return (
-    <ItemCard.Title className="flex items-center gap-2">
-      {children}
-      <SavingIndicator label={label} show={isSaving} />
+    <ItemCard.Title className="flex items-center gap-1.5">
+      <span>{children}</span>
+      <ModifierInfoTooltip label={infoLabel} content={info} />
     </ItemCard.Title>
   );
 }
 
-export function ProgramWidget({ program }: ProgramWidgetProps) {
+export function ProgramWidget({ program, businessName, businessLogo }: ProgramWidgetProps) {
   const { t } = useT('overview');
   const { t: tProgram } = useT('program');
   const [modifiers, setModifiers] = useState<ModifiersState>(() =>
@@ -109,10 +140,11 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
     modifiersFromProgram(program?.modifiers),
   );
   const [isSavingModifiers, setIsSavingModifiers] = useState(false);
-  const [savingModifier, setSavingModifier] = useState<ModifierSaveTarget>(null);
+  const [modifierSavedVisible, setModifierSavedVisible] = useState(false);
   const [modifierFeedback, setModifierFeedback] = useState('');
   const [openModifierSettings, setOpenModifierSettings] = useState<ModifierSettingsCard>(null);
   const modifierSettingsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const modifierSavedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hoveredModifierSettings = useRef<Exclude<ModifierSettingsCard, null> | null>(null);
 
   function clearModifierSettingsTimer() {
@@ -122,6 +154,22 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
     modifierSettingsTimer.current = null;
   }
 
+  function clearModifierSavedTimer() {
+    if (!modifierSavedTimer.current) return;
+
+    clearTimeout(modifierSavedTimer.current);
+    modifierSavedTimer.current = null;
+  }
+
+  function showModifierSavedFeedback() {
+    clearModifierSavedTimer();
+    setModifierSavedVisible(true);
+    modifierSavedTimer.current = setTimeout(() => {
+      setModifierSavedVisible(false);
+      modifierSavedTimer.current = null;
+    }, MODIFIER_SAVED_VISIBLE_MS);
+  }
+
   function openModifierSettingsAfterDelay(rule: Exclude<ModifierSettingsCard, null>) {
     if (isSavingModifiers) return;
 
@@ -129,7 +177,7 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
     clearModifierSettingsTimer();
     modifierSettingsTimer.current = setTimeout(() => {
       if (openModifierSettings && openModifierSettings !== rule) {
-        persistModifierDraftIfChanged(openModifierSettings);
+        persistModifierDraftIfChanged();
       }
 
       setOpenModifierSettings(rule);
@@ -150,24 +198,28 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
     modifierSettingsTimer.current = setTimeout(() => {
       if (hoveredModifierSettings.current === rule) return;
 
-      persistModifierDraftIfChanged(rule);
+      persistModifierDraftIfChanged();
       setOpenModifierSettings((current) => (current === rule ? null : current));
     }, MODIFIER_HOVER_DELAY_MS);
   }
 
   useEffect(() => {
     clearModifierSettingsTimer();
+    clearModifierSavedTimer();
 
     const next = modifiersFromProgram(program?.modifiers);
 
     setModifiers(next);
     setConfirmedModifiers(next);
     setIsSavingModifiers(false);
-    setSavingModifier(null);
+    setModifierSavedVisible(false);
     setModifierFeedback('');
     setOpenModifierSettings(null);
 
-    return clearModifierSettingsTimer;
+    return () => {
+      clearModifierSettingsTimer();
+      clearModifierSavedTimer();
+    };
   }, [program?.id, program?.modifiers]);
 
   if (!program) {
@@ -198,10 +250,11 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
     modifiers.lucky_double.enabled,
   ].filter(Boolean).length;
 
-  async function persistModifiers(next: ModifiersState, target: ModifierSaveTarget = null) {
-    setSavingModifier(target);
+  async function persistModifiers(next: ModifiersState) {
     setIsSavingModifiers(true);
     setModifierFeedback('');
+    setModifierSavedVisible(false);
+    clearModifierSavedTimer();
 
     const supabase = createClient();
     const { error } = await supabase
@@ -210,41 +263,44 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
       .eq('id', activeProgram.id);
 
     setIsSavingModifiers(false);
-    setSavingModifier(null);
 
     if (error) {
       setModifiers(confirmedModifiers);
+      setModifierSavedVisible(false);
       setModifierFeedback(t('modifierUpdateError'));
       return false;
     }
 
     setConfirmedModifiers(next);
+    showModifierSavedFeedback();
     return true;
   }
 
-  async function commitModifiers(next: ModifiersState, target: ModifierSaveTarget = null) {
+  async function commitModifiers(next: ModifiersState) {
     setModifiers(next);
-    return persistModifiers(next, target);
+    return persistModifiers(next);
   }
 
   function updateModifierDraft(next: ModifiersState) {
     setModifierFeedback('');
+    setModifierSavedVisible(false);
+    clearModifierSavedTimer();
     setModifiers(next);
   }
 
-  function persistModifierDraftIfChanged(target: ModifierSettingsCard = openModifierSettings) {
+  function persistModifierDraftIfChanged() {
     if (isSavingModifiers || JSON.stringify(modifiers) === JSON.stringify(confirmedModifiers)) {
       return;
     }
 
-    void persistModifiers(modifiers, target);
+    void persistModifiers(modifiers);
   }
 
   function handleModifierSettingsChange(rule: Exclude<ModifierSettingsCard, null>, isOpen: boolean) {
     if (isOpen) {
       clearModifierSettingsTimer();
       if (openModifierSettings && openModifierSettings !== rule) {
-        persistModifierDraftIfChanged(openModifierSettings);
+        persistModifierDraftIfChanged();
       }
 
       setOpenModifierSettings(rule);
@@ -255,7 +311,7 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
       return;
     }
 
-    persistModifierDraftIfChanged(rule);
+    persistModifierDraftIfChanged();
     setOpenModifierSettings((current) => (current === rule ? null : current));
   }
 
@@ -265,7 +321,6 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
         ...modifiers,
         first_visit_double: { enabled: selected },
       },
-      'firstVisit',
     );
   }
 
@@ -274,7 +329,7 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
       ...modifiers,
       streak_bonus: { ...modifiers.streak_bonus, enabled: selected },
     };
-    const saved = await commitModifiers(next, 'streak');
+    const saved = await commitModifiers(next);
 
     if (!saved) return;
     setOpenModifierSettings(selected ? 'streak' : null);
@@ -285,7 +340,7 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
       ...modifiers,
       lucky_double: { ...modifiers.lucky_double, enabled: selected },
     };
-    const saved = await commitModifiers(next, 'lucky');
+    const saved = await commitModifiers(next);
 
     if (!saved) return;
     setOpenModifierSettings(selected ? 'lucky' : null);
@@ -297,7 +352,6 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
         ...modifiers,
         stack_bonuses: selected,
       },
-      'stack',
     );
   }
 
@@ -318,18 +372,24 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
 
       <Widget.Content className="space-y-6">
         <div className="flex justify-center">
-          <CardPreview
-            theme={(activeProgram.card_theme ?? {}) as CardTheme}
-            reward={activeProgram.reward}
-            stampTarget={activeProgram.stamp_target ?? 10}
+          <BonusCard
+            mode="real"
+            businessName={businessName}
+            businessLogo={businessLogo}
+            currentStamps={0}
+            targetStamps={activeProgram.stamp_target ?? 10}
+            rewardName={activeProgram.reward}
+            cardTheme={activeProgram.card_theme ?? DEFAULT_CARD_THEME}
+            state="empty"
           />
         </div>
 
         {activeProgram.program_type === 'stamps' ? (
           <div className="flex flex-col gap-3">
             <ItemCardGroup variant="transparent">
-              <ItemCardGroup.Header>
+              <ItemCardGroup.Header className="flex items-center justify-between gap-3">
                 <ItemCardGroup.Title>{t('modifiersLabel')}</ItemCardGroup.Title>
+                {modifierSavedVisible ? <ModifierSavedStatus label={t('modifierSaved')} /> : null}
               </ItemCardGroup.Header>
 
               <ItemCardGroup variant="secondary" className="overflow-hidden">
@@ -344,13 +404,15 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
                 <PressableFeedback.Highlight />
                 <ItemCard.Content>
                   <ModifierTitle
-                    label={t('modifierUpdating')}
-                    isSaving={savingModifier === 'firstVisit'}
+                    info={tProgram('firstVisitDoubleDesc')}
+                    infoLabel={tProgram('modifierInfoLabel', {
+                      modifier: tProgram('firstVisitDouble'),
+                    })}
                   >
                     {tProgram('firstVisitDouble')}
                   </ModifierTitle>
                 </ItemCard.Content>
-                <ItemCard.Action onClick={stopModifierActionPropagation}>
+                <ModifierAction>
                   <Switch
                     aria-label={tProgram('firstVisitDouble')}
                     isDisabled={isSavingModifiers}
@@ -361,7 +423,7 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
                       <Switch.Thumb />
                     </Switch.Control>
                   </Switch>
-                </ItemCard.Action>
+                </ModifierAction>
               </ItemCard>
 
               <Separator />
@@ -384,13 +446,18 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
                   void commitStreakEnabled(!modifiers.streak_bonus.enabled);
                 }}
               >
-                <PressableFeedback.Highlight />
+                <PressableFeedback.Ripple/>
                 <ItemCard.Content>
-                  <ModifierTitle label={t('modifierUpdating')} isSaving={savingModifier === 'streak'}>
+                  <ModifierTitle
+                    info={tProgram('streakBonusDesc')}
+                    infoLabel={tProgram('modifierInfoLabel', {
+                      modifier: tProgram('streakBonus'),
+                    })}
+                  >
                     {tProgram('streakBonus')}
                   </ModifierTitle>
                 </ItemCard.Content>
-                <ItemCard.Action onClick={stopModifierActionPropagation}>
+                <ModifierAction>
                   {modifiers.streak_bonus.enabled ? (
                       <HoverCard
                         closeDelay={MODIFIER_HOVER_DELAY_MS}
@@ -506,7 +573,6 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
                                             ...modifiers,
                                             streak_bonus: { ...modifiers.streak_bonus, period },
                                           },
-                                          'streak',
                                         );
                                       }}
                                     >
@@ -532,7 +598,7 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
                         </Switch.Control>
                       </Switch>
                   )}
-                </ItemCard.Action>
+                </ModifierAction>
               </ItemCard>
 
               <Separator />
@@ -557,11 +623,16 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
               >
                 <PressableFeedback.Highlight />
                 <ItemCard.Content>
-                  <ModifierTitle label={t('modifierUpdating')} isSaving={savingModifier === 'lucky'}>
+                  <ModifierTitle
+                    info={tProgram('luckyDoubleDesc')}
+                    infoLabel={tProgram('modifierInfoLabel', {
+                      modifier: tProgram('luckyDouble'),
+                    })}
+                  >
                     {tProgram('luckyDouble')}
                   </ModifierTitle>
                 </ItemCard.Content>
-                <ItemCard.Action onClick={stopModifierActionPropagation}>
+                <ModifierAction>
                   {modifiers.lucky_double.enabled ? (
                       <HoverCard
                         closeDelay={MODIFIER_HOVER_DELAY_MS}
@@ -641,7 +712,7 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
                         </Switch.Control>
                       </Switch>
                   )}
-                </ItemCard.Action>
+                </ModifierAction>
               </ItemCard>
 
               {enabledModifierCount >= 2 ? (
@@ -658,13 +729,15 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
                     <PressableFeedback.Highlight />
                     <ItemCard.Content>
                       <ModifierTitle
-                        label={t('modifierUpdating')}
-                        isSaving={savingModifier === 'stack'}
+                        info={tProgram('stackBonusesDesc')}
+                        infoLabel={tProgram('modifierInfoLabel', {
+                          modifier: tProgram('stackBonuses'),
+                        })}
                       >
                         {tProgram('stackBonuses')}
                       </ModifierTitle>
                     </ItemCard.Content>
-                    <ItemCard.Action onClick={stopModifierActionPropagation}>
+                    <ModifierAction>
                       <Switch
                         aria-label={tProgram('stackBonuses')}
                         isDisabled={isSavingModifiers}
@@ -675,7 +748,7 @@ export function ProgramWidget({ program }: ProgramWidgetProps) {
                           <Switch.Thumb />
                         </Switch.Control>
                       </Switch>
-                    </ItemCard.Action>
+                    </ModifierAction>
                   </ItemCard>
                 </>
               ) : null}

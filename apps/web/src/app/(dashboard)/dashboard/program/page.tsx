@@ -51,7 +51,11 @@ export default async function ProgramPage() {
         {program ? tProgram('editTitle') : tProgram('createProgram')}
       </h1>
 
-      {program ? <EditProgramForm program={program} /> : <CreateProgramForm businessId={user.business.id} />}
+      {program ? (
+        <EditProgramForm program={program} businessName={user.business.name} />
+      ) : (
+        <CreateProgramForm businessId={user.business.id} businessName={user.business.name} />
+      )}
     </div>
   );
 }

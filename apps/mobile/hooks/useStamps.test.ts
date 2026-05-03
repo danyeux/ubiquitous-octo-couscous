@@ -100,6 +100,8 @@ describe('useStamps', () => {
         id: 'card-1',
         programId: 'program-1',
         businessId: 'business-1',
+        businessName: '',
+        businessLogo: null,
         reward: 'Free coffee',
         currentStamps: 11,
         targetStamps: 10,
