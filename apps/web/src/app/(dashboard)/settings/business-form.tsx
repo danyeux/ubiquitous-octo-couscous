@@ -79,35 +79,35 @@ export function BusinessForm({ business }: { business: BusinessData }) {
             initialLogoUrl={business.logoUrl}
           />
           <Separator />
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <TextField isRequired name="business-name" value={name} onChange={setName}>
-            <Label>Business name</Label>
-            <Input maxLength={100} placeholder="My Coffee Shop" />
-          </TextField>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <TextField isRequired name="business-name" value={name} onChange={setName}>
+              <Label>Business name</Label>
+              <Input maxLength={100} placeholder="My Coffee Shop" />
+            </TextField>
 
-          <TextField name="business-description" value={description} onChange={setDescription}>
-            <Label>Description</Label>
-            <TextArea maxLength={500} placeholder="Short description for customers" rows={4} />
-          </TextField>
+            <TextField name="business-description" value={description} onChange={setDescription}>
+              <Label>Description</Label>
+              <TextArea maxLength={500} placeholder="Short description for customers" rows={4} />
+            </TextField>
 
-          {message?.type === 'danger' ? (
-            <Alert status="danger">
-              <Alert.Indicator />
-              <Alert.Content>
-                <Alert.Description>{message.text}</Alert.Description>
-              </Alert.Content>
-            </Alert>
-          ) : null}
-          {message?.type === 'success' ? (
-            <p className="text-sm text-success" role="status" aria-live="polite">
-              {message.text}
-            </p>
-          ) : null}
+            {message?.type === 'danger' ? (
+              <Alert status="danger">
+                <Alert.Indicator />
+                <Alert.Content>
+                  <Alert.Description>{message.text}</Alert.Description>
+                </Alert.Content>
+              </Alert>
+            ) : null}
+            {message?.type === 'success' ? (
+              <p className="text-sm text-success" role="status" aria-live="polite">
+                {message.text}
+              </p>
+            ) : null}
 
-          <Button type="submit" isDisabled={saving || trimmedName.length < 2} isPending={saving}>
-            {saving ? 'Saving...' : 'Save Business'}
-          </Button>
-        </form>
+            <Button type="submit" isDisabled={saving || trimmedName.length < 2} isPending={saving}>
+              {saving ? 'Saving...' : 'Save Business'}
+            </Button>
+          </form>
         </div>
       </Widget.Content>
     </Widget>

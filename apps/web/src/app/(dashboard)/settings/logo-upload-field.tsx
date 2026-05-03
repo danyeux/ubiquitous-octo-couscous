@@ -78,6 +78,9 @@ export function LogoUploadField({
     const { data: publicData } = supabase.storage.from('business-logos').getPublicUrl(path);
     const newPublicUrl = publicData?.publicUrl ?? null;
     if (!newPublicUrl) {
+      // The bucket is public, so getPublicUrl effectively never fails — but if
+      // it does, drop the upload so we don't leak an orphan file.
+      await supabase.storage.from('business-logos').remove([path]);
       showError(t('business.logo.errorUpload'));
       return;
     }
@@ -87,8 +90,8 @@ export function LogoUploadField({
       .update({ logo_url: newPublicUrl })
       .eq('id', businessId);
     if (updateError) {
-      // Compensating action: drop the just-uploaded file so storage and
-      // the row don't desync.
+      // Compensating action: drop the just-uploaded file so storage and the
+      // row don't desync.
       await supabase.storage.from('business-logos').remove([path]);
       showError(updateError.message);
       return;
@@ -104,15 +107,10 @@ export function LogoUploadField({
     setStatus({ type: 'removing' });
     const supabase = createClient();
 
-    const { error: removeError } = await supabase.storage
-      .from('business-logos')
-      .remove([`${businessId}/logo`]);
-    // 404 from storage is fine (no file to remove); only fail loudly on other errors.
-    if (removeError && !/Object not found/i.test(removeError.message)) {
-      showError(removeError.message);
-      return;
-    }
-
+    // DB update first, Storage delete second. If the delete later fails we
+    // leak a small orphan file (harmless, owner-RLS gates it, public read is
+    // a no-op). Doing it in the other order would leave `logo_url` pointing
+    // at a 404'd URL between the two ops.
     const { error: updateError } = await supabase
       .from('businesses')
       .update({ logo_url: null })
@@ -120,6 +118,16 @@ export function LogoUploadField({
     if (updateError) {
       showError(updateError.message);
       return;
+    }
+
+    const { error: removeError } = await supabase.storage
+      .from('business-logos')
+      .remove([`${businessId}/logo`]);
+    // "Object not found" is fine — the row is the source of truth and is
+    // already cleared. Other errors leave an orphan but the UI is correct;
+    // log + continue.
+    if (removeError && !/Object not found/i.test(removeError.message)) {
+      console.warn('[logo-upload] storage remove failed (orphan file left)', removeError);
     }
 
     setLogoUrl(null);

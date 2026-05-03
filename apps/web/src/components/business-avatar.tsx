@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PlaceholderAvatar } from './place-picker/PlaceholderAvatar';
 
 /**
@@ -24,6 +24,13 @@ export function BusinessAvatar({
   version?: string | null;
 }) {
   const [errored, setErrored] = useState(false);
+
+  // Reset the error flag whenever the URL or version changes — otherwise a
+  // user who replaces a previously-broken logo with a working one would keep
+  // seeing the initials fallback for the lifetime of the component.
+  useEffect(() => {
+    setErrored(false);
+  }, [business.logo_url, version]);
 
   if (!business.logo_url || errored) {
     return <PlaceholderAvatar seed={business.id} name={business.name} size={size} />;
